@@ -39,4 +39,5 @@ The Lean code in this repository is licensed under the Apache License 2.0; see
 [`LICENSE`](LICENSE). Copyright 2026 Coresource AI, Inc.
 
 The papers (the `.tex` and `.pdf` files in `first-proof/paper/` and
-`structural-proof/paper/`) are not covered by that license. All rights reserved.
+`structural-proof/paper/`) are not covered by that license. Copyright 2026 Coresource AI, Inc.
+All rights reserved.
