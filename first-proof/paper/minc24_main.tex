@@ -1,0 +1,1082 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{conjecture}{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\capac}{cap}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\hhat}{\hat h}
+
+\title[The line-sum $n-1$ case of Minc's Conjecture 24]{The line-sum \texorpdfstring{$n-1$}{n-1} case of Minc's Conjecture 24}
+
+\author{Sidhartha Mani}
+\address{Coresource AI, Inc.}
+\email{sid@coresource.ai}
+\author{Pranjal Mittal}
+\address{Coresource AI, Inc.}
+\email{pranjal@coresource.ai}
+
+\subjclass[2020]{15A15, 15B36, 15B51, 05A05}
+\keywords{permanent, integer matrix, doubly stochastic matrix, derangement, Minc's conjectures}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every $n\times n$ matrix of nonnegative integers whose rows and columns
+all sum to $n-1$ has permanent at least the derangement number
+$D_n=n!\sum_{j=0}^{n}(-1)^j/j!$, with equality exactly for the $(0,1)$-matrices $J-\Pi$,
+where $J$ is the all-ones matrix and $\Pi$ is a permutation matrix. This settles the case
+$k=n-1$ of Minc's Conjecture 24, which asserts that among nonnegative integer matrices
+with all line sums $k$ the minimum permanent is attained by a $(0,1)$-matrix.
+The proof expands the permanent of the doubly stochastic matrix $U/(n-1)$ about $J/n$.
+A capacity inequality bounds the total weight of the entries larger than $1$, the terms of
+degree at most four are evaluated exactly, and the remaining terms are controlled by a
+Cauchy--Schwarz estimate that uses both Gram matrices of the centered matrix. The
+resulting comparison is proved by explicit estimates for $n\ge 625$ and verified in exact
+rational arithmetic for $9\le n\le 624$. Orders $n\le 8$ follow from the capacity
+inequality and a short exhaustive check. The proof has been formalized in the Lean~4
+proof assistant.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The permanent of an $n\times n$ matrix $A=(a_{ij})$ is
+\[
+\per A=\sum_{\pi}\prod_{i=1}^{n}a_{i\pi(i)},
+\]
+where $\pi$ runs over the permutations of $\{1,\dots,n\}$; see \cite{Min78} for background.
+For integers $1\le k\le n$ let $\Lambda(n,k)$ be the set of $n\times n$ $(0,1)$-matrices with
+all row and column sums equal to $k$, and let $Z(n,k)$ be the set of $n\times n$ matrices of
+nonnegative integers with all row and column sums equal to $k$. In graph terms,
+$\Lambda(n,k)$ is the set of $k$-regular bipartite graphs on $n+n$ vertices, $Z(n,k)$ allows
+multiple edges, and the permanent counts perfect matchings.
+
+\begin{conjecture}[Minc \cite{Min83}; Conjecture 24 in \cite{CW05}]
+For all $1\le k\le n$, the permanent attains its minimum over $Z(n,k)$ at a $(0,1)$-matrix:
+\[
+\min\{\per A: A\in Z(n,k)\}=\min\{\per A: A\in\Lambda(n,k)\}.
+\]
+\end{conjecture}
+
+Integrality is essential. Every nonnegative real matrix with all line sums $k$ has permanent
+at least $n!(k/n)^n$, with equality only for $(k/n)J$, by the theorem of Egorychev and
+Falikman \cite{Ego81,Fal81}. So for $k<n$ the minimum over real matrices lies strictly below
+the minimum over $\Lambda(n,k)$.
+
+\subsection*{What was known}
+The cases $k=1$, $k=2$ and $k=n$ are elementary. Schrijver \cite{Sch98} proved that
+$\per A\ge\bigl((k-1)^{k-1}/k^{k-2}\bigr)^n$ for every $A\in Z(n,k)$, and Wanless
+\cite{Wan06} showed that the minima over $\Lambda(n,k)$ and over $Z(n,k)$ have the same
+exponential growth rate in $n$, which confirmed Conjecture 23 of the same list. Neither
+result decides the conjecture for any given pair $(n,k)$. The survey of Cheon and Wanless
+records no progress on Conjecture 24 \cite{CW05}. A status page maintained by Lavi
+\cite{Lav26b} reports computer verification for all $1\le k\le n\le 7$ and for $(n,k)=(8,3)$.
+
+\subsection*{The result}
+We settle the case $k=n-1$ for every $n$. Write $D_n$ for the number of derangements of $n$
+symbols, so that $D_n=n!\sum_{j=0}^{n}(-1)^j/j!$.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge1$ and let $U$ be an $n\times n$ matrix of nonnegative integers with all row and
+column sums equal to $n-1$. Then $\per U\ge D_n$. Equality holds if and only if $U$ is a
+$(0,1)$-matrix, that is, $U=J-\Pi$ for a permutation matrix $\Pi$, where $J$ is the all-ones
+matrix.
+\end{theorem}
+
+Every matrix in $\Lambda(n,n-1)$ has the form $J-\Pi$ and has permanent $D_n$. So
+Theorem~\ref{thm:main} gives Conjecture 24 for $k=n-1$, and shows that the integer minimizers
+are exactly the $(0,1)$-matrices.
+
+\subsection*{Why the case is delicate}
+The real matrix $\frac{n-1}{n}J$ has permanent $n!\bigl(\frac{n-1}{n}\bigr)^n$, and $D_n$
+exceeds this number only by the factor $1+\frac1{2n}+O(n^{-2})$. A proof must therefore
+separate integer matrices from nearly uniform real matrices at relative precision $1/n$.
+
+\subsection*{Method}
+We expand the permanent of the doubly stochastic matrix $A=U/(n-1)$ about $J/n$. A capacity
+inequality for stable polynomials, applied to the heaviest lines, bounds the total weight
+of the entries of $U$ that exceed $1$. The terms of degree at most four in the expansion are
+evaluated exactly and bounded below using integrality. The terms of degree five and more
+are bounded by a Cauchy--Schwarz estimate that keeps two tensor factors on each side, so
+that both Gram matrices of the centered matrix enter. The final comparison is proved by
+explicit estimates for $n\ge625$ and verified in exact rational arithmetic for $9\le n\le624$.
+For $n\le 8$ the capacity inequality alone leaves a small explicit family of matrices,
+which is checked exhaustively. The proof has been formalized in Lean~4 with Mathlib; see
+Section~\ref{sec:remarks}.
+
+\subsection*{Relation to the zero-diagonal problem}
+Conjecture 44 of Minc's list \cite{Min87} states that a doubly stochastic matrix with zero
+diagonal has permanent at least $D_n/(n-1)^n$, with equality only for $(J-I)/(n-1)$.
+Burghduff \cite{Bur95} proved that this matrix is a strict local minimizer, and Lavi
+\cite{Lav26a} has announced a proof of the conjecture. If the zero cells of $U$ contain $n$
+cells with one in each row and column, then after a column permutation $U/(n-1)$ has zero
+diagonal, and that statement would give Theorem~\ref{thm:main} for such $U$. Not every $U$
+has this property: the $3\times3$ matrix with rows $(2,0,0)$, $(0,1,1)$, $(0,1,1)$ does not.
+Our proof does not use the zero-diagonal theorem and makes no assumption on the zero cells.
+
+We adapt three devices from \cite{Lav26a}: the capacity bound on selected columns, the
+tensor form of the centered expansion, and the evaluation of completions by a generating
+function. Each is proved here in full. The new ingredients are the integer budget
+(Section~\ref{sec:budget}), operator-norm bounds that need no assumption on the zeros
+(Section~\ref{sec:operator}), the integer moment floors (Section~\ref{sec:expansion}), and
+the two-slot tail bound (Section~\ref{sec:tail}).
+
+\section{Notation and outline of the proof}\label{sec:notation}
+
+Throughout Sections \ref{sec:notation}--\ref{sec:large}, $n\ge3$ and $d=n-1$. A \emph{line}
+is a row or a column, $J$ is the all-ones matrix and $I$ the identity. Fix an $n\times n$
+matrix $U$ of nonnegative integers with all line sums $d$, and put
+\[
+A=\frac{U}{d},\qquad P=\frac{J}{n},\qquad Q=I-P,\qquad B=A-P,\qquad \Delta=J-U .
+\]
+Then $A$ is doubly stochastic. Since $QJ=0$ and $QUQ=U-\frac dnJ$, we have $B=-Q\Delta Q/d$;
+in particular the rows and columns of $B$ sum to zero. Write $u=\sum_{i,j}B_{ij}^2$ and let
+$\eta=\|B\|$ be the spectral norm of $B$. Put $x=d/n$ and
+\[
+v_m=\frac{m!}{m^m},\qquad g(m)=\Bigl(\frac{m-1}{m}\Bigr)^{m-1}\ \ (g(1)=1),\qquad
+T=\frac{D_n}{d^{\,n}},\qquad \tau=\frac{T}{v_n}.
+\]
+Thus $v_m=g(1)g(2)\cdots g(m)$, and $\per U\le D_n$ means $\per A\le T$.
+
+\subsection*{Half-costs}
+The \emph{half-cost} of a line of $U$ is $\frac12\sum m(m-1)$ over its entries $m$. Half-costs
+are nonnegative integers, and a line has half-cost zero exactly when its entries are zeros and
+ones. A line of half-cost $1$ contains one entry $2$ and otherwise zeros and ones; a line of
+half-cost $2$ contains two entries $2$; an entry $3$ costs $3$. The row half-costs and the
+column half-costs have the same total, which we call $H$. Every line has $n$ entries with sum
+$n-1$, so every line contains a zero.
+
+The line sums give three identities.
+\begin{itemize}
+\item $\Delta$ has all line sums $1$. The sum of squares of a line of $\Delta$ with half-cost
+$h$ is $1+2h$. As $\Delta$ has integer entries, the absolute sum of that line is at most $1+2h$.
+\item The sum of squares of a line of $B$ with half-cost $h$ is $(x+2h)/d^2$.
+\item $u=(d+2H)/d^2$.
+\end{itemize}
+If $H=0$, then $U$ is a $(0,1)$-matrix with exactly one zero in each line. So $U=J-\Pi$ for a
+permutation matrix $\Pi$, and $\per U=D_n$. For $n=1$ the only matrix is $(0)$ and for $n=2$
+every matrix is a permutation matrix. Theorem~\ref{thm:main} is therefore equivalent to the
+following statement.
+
+\begin{theorem}\label{thm:strict}
+Let $n\ge3$ and $H\ge1$. Then $\per A>T$.
+\end{theorem}
+
+\subsection*{Outline}
+Assume $H\ge1$ and $\per A\le T$. Section~\ref{sec:capacity} bounds $\per A$ from below in
+terms of any chosen set of lines. With integrality, this limits the half-cost carried by the
+$k$ heaviest lines, and so $H$ itself (Section~\ref{sec:budget}). Section~\ref{sec:operator}
+converts these budgets into bounds on $\eta$; no assumption on the positions of the zeros of
+$U$ is needed. Section~\ref{sec:expansion} expands $\per A/v_n$ about $P$ and bounds the terms
+of degree at most four from below by a quantity $F$. Section~\ref{sec:tail} bounds the terms
+of degree five and more from above by a quantity $R$. Sections~\ref{sec:finite} and
+\ref{sec:large} prove $F>R$, by exact arithmetic for $9\le n\le624$ and by explicit estimates
+for $n\ge625$; this contradicts $\per A\le T$. Section~\ref{sec:small} treats $n\le8$.
+
+\section{A capacity lower bound on selected lines}\label{sec:capacity}
+
+\begin{proposition}\label{prop:capacity}
+Let $A$ be an $n\times n$ doubly stochastic matrix and let $K$ be a set of $k<n$ columns. Then
+\begin{equation}\label{eq:capacity}
+\per A\ \ge\ v_{n-k}\prod_{j\in K}\ \prod_{i=1}^{n}(1-A_{ij})^{\,1-A_{ij}},
+\end{equation}
+with the convention $0^0=1$. By transposition the same holds for a set of $k$ rows.
+\end{proposition}
+
+For empty $K$ this is the van der Waerden bound $\per A\ge v_n$, in the form proved by Gurvits
+\cite{Gur08,LS10}. The selected-column device is adapted from Lavi \cite{Lav26a}. We give a
+complete proof.
+
+A polynomial with real coefficients is \emph{stable} if it has no zero whose coordinates all
+lie in the open upper half-plane. We use the following standard facts \cite{BB09,Wag11}. A
+product of stable polynomials is stable. Setting two variables equal preserves stability. A
+partial derivative of a stable polynomial, and its specialization at a real value of one
+variable, are each stable or identically zero.
+
+For a polynomial $f$ with nonnegative coefficients and exponents $\beta_i\ge0$, the
+\emph{capacity} of $f$ at $\beta$ is
+$\capac_\beta(f)=\inf_{x>0}f(x)/\prod_i x_i^{\beta_i}$.
+
+\begin{lemma}[Eliminating a pair of variables]\label{lem:pair}
+Let $f$ be a stable polynomial with nonnegative coefficients and of degree at most one in each
+of the variables $z$ and $w$. Let $f'$ be the coefficient of $s$ in $f$ after the substitution
+$z=w=s$. Fix $0<b<1$ and exponents on the other variables. Then $f'$ is stable or zero, and
+\[
+\capac(f')\ \ge\ b^{\,b}(1-b)^{1-b}\,\capac(f),
+\]
+where $f$ carries the exponent $b$ on $z$ and $1-b$ on $w$.
+\end{lemma}
+
+\begin{proof}
+$f'$ is the derivative at $s=0$ of $f(s,s)$, so it is stable or zero. Fix positive values of
+the other variables and write $f=c_{00}+c_{10}z+c_{01}w+c_{11}zw$. Stability gives
+$c_{10}c_{01}\ge c_{00}c_{11}$. Indeed, for $z$ in the upper half-plane the zero
+$w=-(c_{00}+c_{10}z)/(c_{01}+c_{11}z)$ has imaginary part
+$-(c_{10}c_{01}-c_{00}c_{11})\operatorname{Im}z/|c_{01}+c_{11}z|^2$, which cannot be positive.
+Put $z=rw$ and minimize over $w>0$:
+\begin{align*}
+\inf_{z,w>0}\frac{f}{z^{b}w^{1-b}}
+&=\inf_{r>0}\frac{c_{10}r+c_{01}+2\sqrt{c_{00}c_{11}r}}{r^{b}}
+\le\inf_{r>0}\frac{(\sqrt{c_{10}r}+\sqrt{c_{01}})^{2}}{r^{b}}\\
+&=\frac{c_{10}^{\,b}c_{01}^{\,1-b}}{\bigl(b^{b}(1-b)^{1-b}\bigr)^{2}}
+\le\frac{c_{10}+c_{01}}{b^{b}(1-b)^{1-b}} .
+\end{align*}
+The last equality is a minimization in $\sqrt r$, and the last inequality is the weighted
+arithmetic--geometric mean inequality. Since $f'=c_{10}+c_{01}$ at the chosen values, dividing
+by the monomial in the other variables and taking the infimum gives the claim.
+\end{proof}
+
+\begin{lemma}[Gurvits \cite{Gur08}]\label{lem:gurvits}
+Let $f$ be a stable homogeneous polynomial of degree $m$ in $m$ variables with nonnegative
+coefficients. Then the coefficient of $x_1x_2\cdots x_m$ in $f$ is at least $v_m$ times the
+capacity of $f$ at the exponents $(1,\dots,1)$.
+\end{lemma}
+
+\begin{proof}
+Fix positive values of $x_1,\dots,x_{m-1}$. As a polynomial in $t=x_m$, $f$ has degree at most
+$m$ and only real nonpositive zeros. So $f(t)=c_0\prod_{i=1}^{m}(1+c_it)$ with all $c_i\ge0$,
+and $f'(0)=c_0\sum_ic_i$. The arithmetic--geometric mean inequality gives
+$f(t)\le c_0\bigl(1+f'(0)t/(mc_0)\bigr)^m$. Minimizing over $t>0$ shows that
+$\inf_{t>0}f(t)/t\le f'(0)/g(m)$; this also holds when $c_0=0$. So passing to the coefficient
+of $x_m$ keeps at least the fraction $g(m)$ of the capacity. That coefficient is stable, and
+homogeneous of degree $m-1$ in $m-1$ variables. Repeating the step gives the factor
+$g(m)g(m-1)\cdots g(1)=v_m$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:capacity}]
+Assume first that all entries of $A$ are positive. Take variables $x_j$ for $j\notin K$, and
+$z_{ij}$, $w_{ij}$ for $1\le i\le n$ and $j\in K$. Let
+\[
+\Phi=\prod_{i=1}^{n}\Bigl(\sum_{j\notin K}A_{ij}x_j+\sum_{j\in K}A_{ij}z_{ij}\Bigr)\ \cdot\
+\prod_{j\in K}\Bigl(\sum_{i=1}^{n}\ \prod_{r\ne i}w_{rj}\Bigr).
+\]
+Each factor of the first product is a linear form with nonnegative coefficients. Each factor
+of the second equals $\bigl(\prod_rw_{rj}\bigr)\bigl(\sum_i1/w_{ij}\bigr)$. None of these
+factors vanishes when all variables lie in the upper half-plane, so $\Phi$ is stable. Give the
+exponent $1$ to every $x_j$, $A_{ij}$ to $z_{ij}$, and $1-A_{ij}$ to $w_{ij}$. The weighted
+arithmetic--geometric mean inequality, with weights $A_{ij}$ along row $i$ in the first
+product and along column $j$ in the second, gives
+\[
+\capac(\Phi)\ \ge\ \prod_{j\in K}\prod_{i=1}^{n}A_{ij}^{-A_{ij}} .
+\]
+Apply Lemma~\ref{lem:pair} to each pair $(z_{ij},w_{ij})$ with $b=A_{ij}$. The resulting
+polynomial $\Psi$ in the variables $x_j$ has capacity at least the product in
+\eqref{eq:capacity} at the exponents $(1,\dots,1)$.
+
+To identify $\Psi$, take a monomial of $\Phi$ in which, after the substitutions, every pair
+variable occurs exactly once. For each $j\in K$ the second product omits one row $\iota(j)$.
+Then row $\iota(j)$ of the first product must select $z_{\iota(j)j}$, and no other row may
+select a variable of column $j$. So $\iota$ is an injection from $K$ into the rows, and
+\[
+\Psi(x)=\sum_{\iota}\ \prod_{j\in K}A_{\iota(j)j}\ \prod_{i\notin\iota(K)}\ \sum_{j\notin K}A_{ij}x_j .
+\]
+$\Psi$ is stable and homogeneous of degree $n-k$ in $n-k$ variables. By Laplace expansion
+along the columns in $K$, the coefficient of $\prod_{j\notin K}x_j$ in $\Psi$ is $\per A$.
+Lemma~\ref{lem:gurvits} now gives \eqref{eq:capacity}. For a general doubly stochastic $A$,
+apply \eqref{eq:capacity} to $(1-\varepsilon)A+\varepsilon P$ and let $\varepsilon\to0$.
+\end{proof}
+
+\section{The integer budget}\label{sec:budget}
+
+From here to the end of Section~\ref{sec:large} we assume $H\ge1$ and $\per A\le T$, and
+derive a contradiction.
+
+\begin{proposition}\label{prop:budget}
+Let $H_k$ be the sum of the $k$ largest row half-costs, or the sum of the $k$ largest column
+half-costs. Then for $1\le k<n$,
+\begin{equation}\label{eq:budget}
+\Bigl(1+\frac1d\Bigr)\frac{H_k}{d^{2}}\ \le\ \log\frac{T}{v_{n-k}\,g(d)^{k}} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Take a column $j$ of $A$ and let $h$ be its half-cost. On $[0,1]$ we have
+$(1-z)\log(1-z)=-z+\sum_{l\ge2}z^l/(l(l-1))$. Summing over the column,
+\[
+\sum_{i}(1-A_{ij})\log(1-A_{ij})=-1+\sum_{l\ge2}\frac{1}{l(l-1)}\sum_{i}\Bigl(\frac{U_{ij}}{d}\Bigr)^{l}.
+\]
+For a column with $d$ ones and one zero the left side is $\log g(d)$. Since $m^l\ge m$ for
+every nonnegative integer $m$, each inner sum is at least its value for such a column. The
+excess of the inner sum is exactly $2h/d^2$ at $l=2$, and at least $6h/d^3$ at $l=3$ because
+$m^3-m\ge3m(m-1)$. Hence
+\[
+\sum_{i}(1-A_{ij})\log(1-A_{ij})\ \ge\ \log g(d)+\Bigl(1+\frac1d\Bigr)\frac{h}{d^{2}} .
+\]
+Apply \eqref{eq:capacity} to the $k$ columns of largest half-cost and compare with
+$\per A\le T$. For rows, transpose.
+\end{proof}
+
+\begin{corollary}\label{cor:caps}
+Let $C_k$ be integers such that $H_k\le C_k$ for rows and for columns, for every $k$ in some
+set $\mathcal K$ of indices. Then
+\[
+H\ \le\ H_{\max}:=\min_{k\in\mathcal K}\Bigl(C_k+(n-k)\Bigl\lfloor\frac{C_k}{k}\Bigr\rfloor\Bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+The $k$-th largest half-cost is an integer and is at most $C_k/k$. Each of the other $n-k$
+half-costs is no larger.
+\end{proof}
+
+In the applications $C_k$ is the integer part of $d^3/n$ times an upper bound for the right
+side of \eqref{eq:budget}. We call these numbers \emph{caps}.
+
+\section{Operator-norm bounds}\label{sec:operator}
+
+Since $B=-Q\Delta Q/d$ and $Q$ is an orthogonal projection, $\eta\le\|\Delta\|/d$. This section
+bounds the spectral norm $\|\Delta\|$ from the half-costs alone. Nothing is assumed about the
+positions of the zeros of $U$.
+
+Sort the row half-costs as $r_1\ge r_2\ge\dots\ge r_n$ and the column half-costs as
+$c_1\ge c_2\ge\dots\ge c_n$. Put $y_j=1+r_j+c_j$ and $S_j=y_1+\dots+y_j$, with $S_0=0$.
+
+\begin{lemma}[Heavy lines]\label{lem:heavy}
+For $1\le j\le n$,
+\begin{equation}\label{eq:heavy}
+\|\Delta\|^{2}\ \le\ 2S_{j-1}+y_j^{2}.
+\end{equation}
+Moreover $S_j\le j+2\min(H,C_j)$ whenever $C_j$ is a cap as in Corollary~\ref{cor:caps}.
+\end{lemma}
+
+\begin{proof}
+Split the rows into the $j-1$ rows of largest half-cost and the rest, and split the columns in
+the same way. This writes $\Delta$ as a $2\times2$ block matrix, and $\|\Delta\|^2$ is at most
+the sum of the squared norms of the four blocks. The three blocks that meet a heavy line have
+total squared Frobenius norm at most $\sum_{i<j}(1+2r_i)+\sum_{i<j}(1+2c_i)=2S_{j-1}$. In the
+fourth block every absolute row sum is at most $1+2r_j$ and every absolute column sum is at
+most $1+2c_j$. Its squared norm is at most the product of these two bounds, which is at most
+$y_j^2$. The bound on $S_j$ follows from $r_1+\dots+r_j\le\min(H,C_j)$ and the same for
+columns.
+\end{proof}
+
+\begin{corollary}[Integer recursion]\label{cor:recursion}
+Let $z\ge0$ be an integer. Define $s_0=0$ and
+\begin{equation}\label{eq:recursion}
+s_j=s_{j-1}+1+\Bigl\lfloor\sqrt{\max(0,\,z-2s_{j-1})}\Bigr\rfloor .
+\end{equation}
+If $\|\Delta\|^2>z$, then $s_j\le S_j$ for every $j$. Consequently, if
+$s_j>j+2\min(H,C_j)$ for some $j$, then $\eta\le\sqrt z/d$.
+\end{corollary}
+
+\begin{proof}
+Suppose $\|\Delta\|^2>z$. By \eqref{eq:heavy}, $y_j^2>z-2S_{j-1}$. Since $y_j$ is a positive
+integer, $y_j\ge1+\lfloor\sqrt{\max(0,z-2S_{j-1})}\rfloor$. So $S_j\ge\varphi(S_{j-1})$ for
+$\varphi(s)=s+1+\lfloor\sqrt{\max(0,z-2s)}\rfloor$. The map $\varphi$ is nondecreasing on the
+integers, because lowering a nonnegative integer by two lowers the integer part of its square
+root by at most one. By induction $s_j=\varphi(s_{j-1})\le\varphi(S_{j-1})\le S_j$.
+\end{proof}
+
+\begin{lemma}[Continuous form]\label{lem:continuous}
+Let $1\le k<n$, and let $V_k$ be an upper bound for the sum of the $k$ largest half-costs on
+each side. If the number $W=1+2V_k/k+k/2$ satisfies $W\ge k$, then
+\begin{equation}\label{eq:continuous}
+\|\Delta\|\ \le\ 1+\frac{2V_k}{k}+\frac k2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose $\|\Delta\|>W$. We show $S_j>jW-j^2/2$ for $1\le j\le k$. At $j=k$ this says
+$S_k>k+2V_k$, which is false. Let $b=(j-1)W-(j-1)^2/2$. Then $b\le S_{j-1}$ by induction (with
+equality for $j=1$), $W^2-2b=(W-j+1)^2$, and $b\le(W^2-1)/2$ because $W\ge j$. If
+$S_{j-1}\le(W^2-1)/2$, then \eqref{eq:heavy} gives $S_j>S_{j-1}+\sqrt{W^2-2S_{j-1}}$. The
+function $s+\sqrt{W^2-2s}$ is nondecreasing for $s\le(W^2-1)/2$, so
+$S_j>b+W-j+1=jW-j^2/2+\frac12$. If $S_{j-1}>(W^2-1)/2$, then
+$S_j\ge S_{j-1}+1>W^2/2\ge jW-j^2/2$.
+\end{proof}
+
+\begin{lemma}[Weighted lines]\label{lem:weighted}
+Let $V_1\le V_2\le\dots\le V_n$ be upper bounds for the sums of the $j$ largest half-costs on
+each side, and put $\hhat=V_1$. Then for every $w>0$,
+\begin{equation}\label{eq:weighted}
+\|\Delta\|\ \le\ \max_{\substack{0\le v\le\hhat\\ 0\le l\le\lfloor v/3\rfloor}}\
+\frac{(2v+1-2l)\,w+V_{\min(n,\,2v+1-3l)}+l\,\hhat}{w+v}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Give a line of half-cost $h$ the weight $w+h$. Take a row of half-cost $v$. Its entries of the
+form $1+t$ with $t\ge1$ give entries $-t$ of $\Delta$; let $e$ be the sum of these $t$, and
+$l$ the sum of the numbers $t-1$. The row of $\Delta$ sums to $1$, so the row of $U$ has $e+1$
+zeros, where $\Delta$ equals $1$. For integers $t\ge1$ we have $t(t+1)/2\ge3(t-1)$ and
+$t(t+1)/2\ge2t-1$. Hence $3l\le v$ and $e\le v-l$. The absolute sum of the row of $\Delta$ is
+$2e+1$. It falls on $2e+1-l$ distinct columns, with $l$ further units on columns already
+counted. So the absolute row sum weighted by the column weights is at most
+$(2e+1)w+V_{\min(n,2e+1-l)}+l\hhat$, which is at most the numerator in \eqref{eq:weighted}.
+Let $W$ be the right side of \eqref{eq:weighted}. Then every weighted absolute row sum is at
+most $W$ times the weight of its row, and the same holds with rows and columns exchanged. The
+weighted Cauchy--Schwarz inequality (Schur's test) gives $\|\Delta\|\le W$.
+\end{proof}
+
+The last bound of this section is used only for $n=10$.
+
+\begin{lemma}[Line types]\label{lem:types}
+Suppose every line of $U$ has half-cost at most $2$, and among the rows, and likewise among
+the columns, at most one has half-cost $2$. Then
+\[
+\|\Delta\|\ \le\ \frac{3+\sqrt{17}}{2}<3.5617 .
+\]
+\end{lemma}
+
+\begin{proof}
+A line of half-cost $0$, $1$ or $2$ contains no, one or two entries equal to $2$, and
+otherwise zeros and ones; it has one, two or three zeros. Let $W=(3+\sqrt{17})/2$, so that
+$W^2-3W-2=0$, and let $y=W/(W-2)$; then $1\le y\le W$. Give lines of half-cost $0$, $1$, $2$
+the weights $1$, $y$, $W$. A row of half-cost $2$ has five nonzero entries of $\Delta$, each
+$\pm1$, in five distinct columns, at most one of which has half-cost $2$. Its weighted
+absolute sum is at most $W+4y=W\cdot W$, because $4y=W(W-1)$. A row of half-cost $1$ has three
+such entries, and its weighted absolute sum is at most $W+2y=W\cdot y$. A row of half-cost $0$
+has one, and its weighted absolute sum is at most $W=W\cdot1$. The same holds for columns.
+Schur's test gives $\|\Delta\|\le W$.
+\end{proof}
+
+\section{The centered expansion and the terms of degree at most four}\label{sec:expansion}
+
+In this section and the next, $n\ge5$. For a square matrix $M$ let $\sigma_k(M)$ be the sum
+of the permanents of all $k\times k$ submatrices of $M$. Put $a_k=n^k(n-k)!/n!$. Expand
+$\per(P+B)$ according to the set of cells taken from $B$. Every $(n-k)\times(n-k)$ submatrix
+of $P$ has permanent $(n-k)!/n^{n-k}$, so
+\begin{equation}\label{eq:expansion}
+\frac{\per A}{v_n}=1+\sum_{k=2}^{n}a_k\,\sigma_k(B).
+\end{equation}
+The term $k=1$ is absent because the entries of $B$ sum to zero.
+
+Let $G$ be one of the two Gram matrices $BB\T$ and $B\T B$. Its diagonal entries are the sums
+of squares of the rows, respectively the columns, of $B$, so $\tr G=u$. Put
+\[
+p=\tr G^{2},\qquad L_G=\sum_i G_{ii}^{2},\qquad M_j=\sum_{i,r}B_{ir}^{\,j}.
+\]
+The number $p$ is the same for both Gram matrices, and $L_G\le p\le u\eta^2$.
+
+\begin{lemma}\label{lem:lowdegree}
+Let $B$ be a real matrix with zero row and column sums. Then
+\[
+\sigma_2=\frac u2,\qquad \sigma_3=\frac{2M_3}{3},\qquad
+\sigma_4=\frac{u^{2}}{8}+\frac p4-\frac34\bigl(L_{BB\T}+L_{B\T B}\bigr)+\frac{3M_4}{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+The number $k!\,\sigma_k(B)$ is the sum of the products $B_{i_1j_1}\cdots B_{i_kj_k}$ over
+$k$-tuples of distinct rows and $k$-tuples of distinct columns. The indicator that
+$i_1,\dots,i_k$ are distinct is $\sum_\pi\operatorname{sgn}(\pi)\,[\,i$ is constant on each
+cycle of $\pi\,]$, summed over the permutations $\pi$ of $\{1,\dots,k\}$. Use this for the
+rows with $\pi$, and for the columns with a second permutation $\rho$. If $\pi$ has a fixed
+point $s$, the index $i_s$ is summed freely and the term vanishes, because the columns of $B$
+sum to zero. The same holds for $\rho$. So only pairs $(\pi,\rho)$ without fixed points
+contribute.
+
+For $k=2$ there is one such pair, and $2\sigma_2=u$. For $k=3$ the four pairs of $3$-cycles
+each give $M_3$, so $6\sigma_3=4M_3$. For $k=4$ there are six $4$-cycles, of sign $-1$, and
+three double transpositions, of sign $+1$. Two $4$-cycles give $M_4$ ($36$ pairs). A $4$-cycle
+on the rows with a double transposition on the columns gives the sum of the squared row
+energies, which is $L_{BB\T}$, with sign $-1$ ($18$ pairs); the opposite choice gives
+$L_{B\T B}$. Two equal double transpositions give $u^2$ ($3$ pairs), and two different ones
+give $\sum_{i,i'}(BB\T)_{ii'}^2=p$ ($6$ pairs). Hence
+$24\sigma_4=36M_4-18(L_{BB\T}+L_{B\T B})+3u^2+6p$.
+\end{proof}
+
+\begin{lemma}[Integer moment floors]\label{lem:moments}
+For $B=U/d-J/n$ as in Section~\ref{sec:notation},
+\[
+M_3\ \ge\ M_3^{-}:=\frac{-d\,(1-2/n)+6H/n}{d^{3}},\qquad
+M_4\ \ge\ M_4^{-}:=\frac{n x^{4}+d/n^{3}+2H}{d^{4}} .
+\]
+\end{lemma}
+
+\begin{proof}
+The number $d^jM_j$ is the sum of $(m-x)^j$ over the entries $m$ of $U$. The entries $m$ sum
+to $nd$, and the numbers $1-m$ sum to $n$. So the sum of $m(1-x)^j+(1-m)(-x)^j$ over the
+entries equals $-d(1-2/n)$ for $j=3$ and $nx^4+d/n^3$ for $j=4$; this is the value of $d^jM_j$
+for a $(0,1)$-matrix with the same line sums. The difference
+$(m-x)^j-m(1-x)^j-(1-m)(-x)^j$ equals $m(m-1)(m+1-3x)$ for $j=3$, and
+$m(m-1)\bigl(m^2+m+1-4x(m+1)+6x^2\bigr)$ for $j=4$. For integers $m\ge2$ the last factors are
+at least $3(1-x)=3/n$, respectively at least $1$. The sum of $m(m-1)$ over all entries is
+$2H$.
+\end{proof}
+
+\begin{proposition}[The floor]\label{prop:floor}
+Let $q$ be a number with $L_G\le qu$ for both Gram matrices. Then
+\[
+\frac{1}{u}\Bigl(\frac{\per A}{v_n}-\tau\Bigr)\ \ge\ F(H,q)-\sum_{k=5}^{n}\frac{a_k\,|\sigma_k(B)|}{u},
+\]
+where, with $u=(d+2H)/d^2$,
+\begin{equation}\label{eq:floor}
+F(H,q)=\frac{a_2}{2}-\frac{\tau-1}{u}+\frac{2a_3M_3^{-}}{3u}
++a_4\Bigl(\frac u8-\frac{5q}{4}+\frac{3M_4^{-}}{2u}\Bigr).
+\end{equation}
+If the sum of the squares of the half-costs is at most $\Sigma$ on each side, an admissible
+choice is
+\begin{equation}\label{eq:q}
+q=\frac{n x^{2}+4xH+4\Sigma}{d^{2}(d+2H)} .
+\end{equation}
+In particular one may take $\Sigma=\hhat H$ if $\hhat$ is an upper bound for every half-cost.
+\end{proposition}
+
+\begin{proof}
+Since $p$ is at least the average of the two numbers $L_G$, and both are at most $qu$,
+Lemma~\ref{lem:lowdegree} gives $\sigma_4\ge u^2/8-5qu/4+3M_4/2$. Insert
+Lemma~\ref{lem:moments} into \eqref{eq:expansion}. For \eqref{eq:q}, $L_G$ is the sum of
+$(x+2h)^2/d^4$ over the lines of one side, and the half-costs of one side sum to $H$.
+\end{proof}
+
+\section{A two-slot bound for the terms of degree at least five}\label{sec:tail}
+
+Let $E(z)=(1-z)^n\exp\bigl(nz/(1-z)\bigr)$. Its logarithm is $n\sum_{i\ge2}(i-1)z^i/i$, so
+$E$ has nonnegative coefficients. For $l\ge0$ define the nonnegative numbers
+\[
+\alpha_l=[z^l]\,\frac{E(z)}{(1-z)^{2}},\qquad
+\beta_l=[z^l]\,\frac{n\,z\,E(z)}{(n-2)(1-z)^{3}},\qquad
+\gamma_l=[z^l]\,\frac{n^{2}z^{2}E(z)}{(n-2)(n-3)(1-z)^{4}},
+\]
+where $[z^l]$ denotes the coefficient of $z^l$. Write $(t)_+=\max(t,0)$.
+
+\begin{proposition}\label{prop:tail}
+Let $B$ be a real $n\times n$ matrix with zero row and column sums and $u>0$. Let
+$q\ge L_G/u$ for both Gram matrices, and let $e\ge\eta$. Then for $k=l+2$ with $5\le k\le n$,
+\begin{equation}\label{eq:tail}
+\frac{a_k\,|\sigma_k(B)|}{u}\ \le\ \frac{a_2\,e^{\,l-2}}{\binom{l+2}{2}}
+\Bigl(\bigl(\tfrac{\alpha_l}{2}-\beta_l+\gamma_l\bigr)_{+}\,e^{2}
++\bigl(2\beta_l-3\gamma_l\bigr)_{+}\,q+\gamma_l\,\frac u2\Bigr).
+\end{equation}
+\end{proposition}
+
+We write $R(u,q,e)$ for the sum of the right sides of \eqref{eq:tail} over $5\le k\le n$. It
+is nondecreasing in each of $u$, $q$ and $e$.
+
+\begin{proof}
+\emph{Step 1: a tensor identity.} In the $k$-fold tensor power of $\R^n$, let
+\[
+v=\frac{1}{\sqrt{k!}}\sum e_{i_1}\otimes\dots\otimes e_{i_k},
+\]
+summed over all $k$-tuples of distinct indices, and let $w=\sqrt{a_k}\,Q^{\otimes k}v$. If
+$X=QXQ$, expanding by distinct tuples gives
+\[
+a_k\,\sigma_k(X)=\bigl\langle w,\ X^{\otimes k}\,w\bigr\rangle .
+\]
+
+\emph{Step 2: Cauchy--Schwarz with two slots on each side.} Move the first two factors $B$ to
+the left side of the inner product as transposes, keep the next two on the right, and bound
+each of the remaining $k-4$ factors by its norm $\eta$. Since $w$ is symmetric under
+permutations of the slots,
+\[
+a_k\,|\sigma_k(B)|\ \le\ \eta^{\,k-4}\sqrt{f_k(BB\T)\,f_k(B\T B)},\qquad
+f_k(G)=\bigl\langle w,\ (G\otimes G\otimes I^{\otimes(k-2)})\,w\bigr\rangle .
+\]
+
+\emph{Step 3: a generating function for $f_k$.} The matrix $zQ+tG$ is centered, and $Q$ fixes
+$w$ in every slot. By Step 1 and homogeneity, for $l=k-2$,
+\[
+\binom{k}{2}f_k(G)=[t^{2}z^{l}]\ \frac{\per(P+zQ+tG)}{v_n},\qquad P+zQ=zI+(1-z)P .
+\]
+Choose the two rows $S$ and the two columns $S'$ of the cells taken from $tG$, and let $i$ be
+the number of indices common to $S$ and $S'$. The complementary block of $zI+(1-z)P$ has
+$n-4+i$ diagonal cells. Taking $j$ of them from $zI$ and completing with $(1-z)P$ gives, after
+division by $v_n$ and with $Y=nz/(1-z)$, the factor
+\[
+a_2\,(1-z)^{n-2}\sum_{j=0}^{n-2}\frac{Y^{j}}{j!}\cdot\frac{(n-4+i)_j}{(n-2)_j},\qquad
+\frac{(n-4+i)_j}{(n-2)_j}=1-\frac{(2-i)\,j}{n-2}+\mathbf 1_{i=0}\,\frac{j(j-1)}{(n-2)(n-3)},
+\]
+where $(b)_j$ is the falling factorial. Insert the second formula and extend the sum to all
+$j\ge0$. The added terms have order greater than $n-2$ in $z$, so no coefficient of $z^l$
+with $l\le n-2$ changes. Summing the exponential series gives $a_2$ times
+\[
+\frac{E(z)}{(1-z)^{2}}-(2-i)\,\frac{n\,z\,E(z)}{(n-2)(1-z)^{3}}
++\mathbf 1_{i=0}\,\frac{n^{2}z^{2}E(z)}{(n-2)(n-3)(1-z)^{4}} .
+\]
+
+\emph{Step 4: summing over $S$ and $S'$.} The matrix $G$ is symmetric with zero row and
+column sums, $\tr G=u$ and $\tr G^2=p$. The sums of $\per G[S,S']$ with weights $1$, $i$ and
+$\binom i2$ are $p/2$, $2L_G$ and $(u^2+p-2L_G)/2$. The first is Lemma~\ref{lem:lowdegree}
+applied to $G$. For the second, fix a common index $a$; summing $G_{aa}G_{bc}+G_{ac}G_{ba}$
+over $b,c\ne a$ gives $2G_{aa}^2$. The third is the sum of the principal $2\times2$ permanents
+$G_{aa}G_{bb}+G_{ab}^2$. Since $\mathbf 1_{i=0}=1-i+\binom i2$, the weights $2-i$ and
+$\mathbf 1_{i=0}$ give $p-2L_G$ and $p+u^2/2-3L_G$, and
+\begin{equation}\label{eq:fk}
+\binom{k}{2}f_k(G)=a_2\Bigl(\bigl(\tfrac{\alpha_l}{2}-\beta_l+\gamma_l\bigr)\,p
++\bigl(2\beta_l-3\gamma_l\bigr)\,L_G+\gamma_l\,\frac{u^{2}}{2}\Bigr).
+\end{equation}
+
+\emph{Step 5.} In \eqref{eq:fk} drop the coefficients that are negative, and use $p\le ue^2$
+and $L_G\le qu$. The resulting bound is the same for both Gram matrices. With Step 2 and
+$\eta\le e$ this gives \eqref{eq:tail}.
+\end{proof}
+
+\begin{corollary}\label{cor:comparison}
+Assume $H\ge1$ and $\per A\le T$. Then $F(H,q)\le R(u,q,e)$ for every $q$ as in
+Proposition~\ref{prop:floor} and every $e\ge\eta$. So Theorem~\ref{thm:strict} holds for a
+given $n\ge5$ once, for every value of $H$ allowed by Corollary~\ref{cor:caps}, we exhibit
+admissible $q$ and $e$ with $F(H,q)>R(u,q,e)$.
+\end{corollary}
+
+\section{Orders 9 to 624}\label{sec:finite}
+
+\begin{lemma}\label{lem:logbound}
+For $1\le k<n$,
+\begin{equation}\label{eq:logbound}
+\log\frac{T}{v_{n-k}\,g(d)^{k}}\ \le\ \frac1{2d}+\frac{3}{(n+1)!}+\frac{(k-1)(k-2)}{4(n-k)(n-k+1)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By inclusion--exclusion, $D_n/n!=\sum_{j=0}^n(-1)^j/j!$. So
+$D_n/n!\le e^{-1}+1/(n+1)!\le e^{-1}\bigl(1+3/(n+1)!\bigr)$. Since
+$\tau=(D_n/n!)(1+1/d)^n$,
+\[
+\log\tau\ \le\ n\log\Bigl(1+\frac1d\Bigr)-1+\frac{3}{(n+1)!}\ \le\ \frac1{2d}+\frac{3}{(n+1)!} .
+\]
+The last step holds because $n\log(1+1/d)-1=d\int_0^{1/d}\log(1+t)\,dt$ and
+$\log(1+t)\le t$. Next, $T/(v_{n-k}g(d)^k)=\tau\prod_{j=n-k+1}^{n}g(j)/g(d)$. The function $g$
+is decreasing, so the factor with $j=n$ is less than $1$, and the factor with $j=d$ is $1$.
+For the other $j$ use $-(\log g)'(t)=-\log(1-1/t)-1/t\le1/(2t(t-1))$. This gives
+$\log(g(j)/g(d))\le(d-j)/(2(n-k)(n-k+1))$, and the numbers $d-j$ sum to $(k-1)(k-2)/2$.
+\end{proof}
+
+\subsection*{The procedure}
+For a given $n$, the inequality $F>R$ is checked as follows. Only integers and exact rationals
+are used.
+\begin{enumerate}
+\item \emph{Caps.} For $1\le k\le\min(n-1,2\lfloor\sqrt n\rfloor+3)$, bound the right side of
+\eqref{eq:budget} from above. For $n\le80$, write it as $\log(1+v)$ with $v$ an exact rational,
+check $v\ge0$, and use $\log(1+v)\le v-v^2/2+v^3/3$. For $n>80$, use \eqref{eq:logbound}. Let
+$C_k$ be the integer part of $d^3/n$ times this bound, and compute $H_{\max}$ by
+Corollary~\ref{cor:caps}. Check $\tau>1$ from its exact value.
+\item \emph{Bands.} A band is an integer interval $H_0\le H\le H_1$. Start with the single
+band $1\le H\le H_{\max}$.
+\item \emph{Operator bound.} Find an integer $z$ for which the recursion \eqref{eq:recursion}
+exceeds one of the ceilings $j+2\min(H_1,C_j)$. By Corollary~\ref{cor:recursion} this gives
+$\eta\le\sqrt z/d$; the number $\sqrt z$ is rounded up to a multiple of $10^{-5}$. For
+$n\le41$, also evaluate \eqref{eq:weighted} for $w=1,\frac54,\frac32,\frac74,2$. There $V_j$
+is the least of three numbers: $H_1$; $V_{j-1}+\lfloor V_{j-1}/(j-1)\rfloor$ for $j>1$; and
+$C_k-(k-j)\max\bigl(0,\lceil(H_0-C_k)/(n-k)\rceil\bigr)$ over the available $k\ge j$. Let $e$
+be the smaller of the two bounds for $\eta$.
+\item \emph{Inputs.} Take $q$ from \eqref{eq:q} with $H=H_1$ and $\Sigma=\hhat H_1$, where
+$\hhat=\min(H_1,C_1)$. Evaluate $F$ at $H=H_0$ with this $q$, and $R$ at $u=(d+2H_1)/d^2$.
+\item \emph{Coefficients.} Compute $\alpha_l$, $\beta_l$ and $\gamma_l$ exactly from the
+recurrence \eqref{eq:rec} below.
+\item \emph{Rounding and splitting.} Round the coefficients of the three polynomials in $e$
+in \eqref{eq:tail} up to multiples of $10^{-10}$. Evaluate them by Horner's rule, rounding up
+after every multiplication. Round $R$ up and $F$ down. Accept the band if the rounded
+$F-R$ exceeds $1/(3n)$, or if $H_0=H_1$ and the rounded $F-R$ is positive. Otherwise split the
+band at its midpoint and repeat. A band with $H_0=H_1$ that is not accepted stops the
+computation with an error.
+\end{enumerate}
+For $i=0,1,2$ the numbers $r_j=j!\,[z^j]E(z)/(1-z)^{2+i}$ satisfy $r_0=1$, $r_1=2+i$ and
+\begin{equation}\label{eq:rec}
+r_j=(2j+i)\,r_{j-1}+(n-i-j)(j-1)\,r_{j-2} .
+\end{equation}
+This follows from $(1-z)^2f'=\bigl((2+i)+(n-2-i)z\bigr)f$ for $f=E(z)/(1-z)^{2+i}$.
+
+\subsection*{Validity of the steps}
+In step 3 the first two candidates for $V_j$ are clear: the $j$-th largest half-cost is at
+most the average of the larger ones. For the third, the $k$ heaviest lines carry at most
+$C_k$ and all lines together carry at least $H_0$. So the other $n-k$ lines carry at least
+$H_0-C_k$, and each of the $k$ heaviest lines has half-cost at least
+$\lceil(H_0-C_k)/(n-k)\rceil$. In step 4, for every $H$ in the band the squares of the half-costs of one side sum to at
+most $\hhat H$, and the right side of \eqref{eq:q} with $\Sigma=\hhat H$ increases with
+$H$; so $q$ is admissible on the whole band. For fixed $q$, $F(H,q)$ is
+nondecreasing in $H$, because $\tau>1$ and the three quantities $u$, $M_3^-/u$ and $M_4^-/u$
+increase with $H$. Finally $R$ is nondecreasing in $u$. In step 6 the threshold $1/(3n)$ only
+controls the splitting; a positive rounded value of $F-R$ already proves $F>R$ on the band.
+
+\subsection*{Sharper inputs for $n=10$}
+For $n=10$ the caps are $C_1=C_2=3$. Let $H\ge4$. If some row had half-cost $3$, the other
+rows would have half-cost $0$ and $H$ would be $3$. So every row has half-cost at most $2$,
+and if one row has half-cost $2$ then all the others have half-cost at most $1$. The same
+holds for the columns. Hence on each side the squares of the half-costs sum to at most $H+2$,
+the $j$ largest half-costs sum to at most $j+1$, and Lemma~\ref{lem:types} applies. For
+$n=10$ and bands with $H_0\ge4$ the procedure therefore takes $\Sigma=H_1+2$ in step 4, adds
+the bound $V_j\le j+1$ in step 3, and also uses $\eta\le3.5617/d$.
+
+\begin{proposition}\label{prop:certificate}
+For every $n$ with $9\le n\le624$ the procedure accepts every band. It uses $5{,}034$ bands
+over these $616$ orders, covering $2{,}668{,}420$ pairs $(n,H)$. For $n\ge11$ the smallest
+value of $n(F-R)$ after rounding is $0.3334104782$, at $n=158$ on the band $1\le H\le20$. The
+smallest value of $F-R$ occurs at $n=9$, $H=3$, where $F\ge0.2183528321$ and
+$R\le0.2182073665$. Hence Theorem~\ref{thm:strict} holds for $9\le n\le624$.
+\end{proposition}
+
+The computation compares scalar bounds; it enumerates neither matrices nor line profiles. For
+$n=12$ the caps are $C_1=C_2=C_3=4$, so $H_{\max}=13$, and the bands are the following.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+$H$ & $e$ & $F\ge$ & $R\le$\\
+\midrule
+$1$--$2$ & $13/55$ & $0.0732648738$ & $0.0415838202$\\
+$3$ & $3/11$ & $0.1770260652$ & $0.0695296152$\\
+$4$ & $67/209$ & $0.1969539633$ & $0.1276460148$\\
+$5$--$7$ & $1/3$ & $0.2106017236$ & $0.1735527527$\\
+$8$--$13$ & $1/3$ & $0.2668378707$ & $0.2238590309$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $n=10$ and $H\ge4$ the comparison fails with the inputs of steps 3 and 4 and succeeds with
+the sharper inputs; the smallest rounded value of $F-R$ is then $0.0192$, at $H=6$.
+
+\section{Orders 625 and above}\label{sec:large}
+
+In this section $n\ge625$. Put $N=625$, $\rho=n/d\le625/624$ and $\xi=H/n$. All decimals are
+exact rationals. We use that $3/(n+1)!\le10^{-4}/d^2$, which holds for $n\ge12$.
+
+\subsection*{Step 1: budgets}
+Let $k=\lfloor\sqrt n\rfloor$ and $t=k/\sqrt n$, so that $24/25\le t\le1$ and
+$n/(n-k)\le25/24$. Multiply \eqref{eq:logbound} by $2d^3/n$ and use \eqref{eq:budget}:
+\begin{equation}\label{eq:b}
+2H_k\ \le\ n\,b(t),\qquad b(t)=1+\frac1{625}+\frac12\Bigl(\frac{25}{24}\Bigr)^{2}t^{2};
+\qquad 2H_1\ \le\ n\Bigl(1+\frac1{625}\Bigr).
+\end{equation}
+So every line of $B$ has sum of squares at most $\bigl(1+n(1+\frac1{625})\bigr)/d^2\le1.01/n$,
+and since $L_G\le u\max_iG_{ii}$ we may take
+\[
+q=\min\Bigl(\frac{1.01}{n},\ \frac{1+2H}{d^{2}}\Bigr).
+\]
+Since $H\le nH_k/k$, we also get $\sqrt n\,u\le\rho/25+\rho^2\frac{25}{24}\,b(1)<1.66$.
+
+\subsection*{Step 2: the spectral norm}
+Put $\Theta=\eta\sqrt n$. Lemma~\ref{lem:continuous} applies with $V_k=n\,b(t)/2$, because
+$k^2\le n$ gives $W\ge k$. It yields
+\begin{equation}\label{eq:theta1}
+\Theta\ \le\ \rho\Bigl(\frac1{25}+\frac{b(t)}{t}+\frac t2\Bigr)\ <\ 2.10 .
+\end{equation}
+Indeed the bracket is convex in $t$, and at $t=24/25$ and at $t=1$ the bound with
+$\rho=625/624$ is below $2.09$. If $\xi\le3/4$, Lemma~\ref{lem:continuous} also applies with
+$k=\lceil2\sqrt H\rceil$ and $V_k=H$. Then $k^2-2k\le4H$, so $W\ge k$, and
+$W=1+2\sqrt H+(k-2\sqrt H)^2/(2k)\le\frac54+2\sqrt H$. Hence
+\begin{equation}\label{eq:theta2}
+\Theta\ \le\ \rho\Bigl(\frac{1.25}{\sqrt n}+2\sqrt{\xi}\Bigr)\qquad\text{if }\xi\le\tfrac34 .
+\end{equation}
+
+\subsection*{Step 3: the floor}
+By the proof of Lemma~\ref{lem:logbound}, $\log\tau\le v$ with
+$v=1/(2d)+10^{-4}/d^2<0.001$. So $\tau-1\le v+v^2/(2(1-v))\le1/(2d)+0.13/d^2$. In
+\eqref{eq:floor}, $a_2=\rho$, the negative part of the cubic term equals $-2n/(3d(d+2H))$, and
+all other terms except $-5a_4q/4$ are nonnegative. Therefore
+\begin{equation}\label{eq:floorlarge}
+F(H,q)\ \ge\ \frac{\tfrac12+\rho H-0.13-\tfrac23\rho}{d+2H}-\frac{5a_4}{4}\,q
+\ \ge\ \frac{H-0.30}{d+2H}-\frac{5a_4}{4}\,q,
+\end{equation}
+and $a_4\le625^3/(624\cdot623\cdot622)$. If $\xi\le0.1$, then $q\le3H/d^2$ and
+$F/\xi\ge0.70/(1+2\xi)-4/n>0.57$. If $\xi\ge0.1$, then $H\ge62.5$ and $q\le1.01/n$ give
+$F\ge0.995\,\xi/(1+2\xi)-1.30/n$.
+
+\subsection*{Step 4: the tail}
+Take $e=\eta$ in \eqref{eq:tail}, and bound the two brackets by $\alpha_l/2+\gamma_l$ and
+$2\beta_l$. The coefficients are controlled by numbers that do not depend on $n$. For
+$i=0,1,2$ define rational numbers $K_{i,j}$ by $K_{i,0}=1$, $K_{i,1}=(2+i)/25$ and
+\begin{equation}\label{eq:majorant}
+K_{i,j}=\frac{2j+i}{25\,j}\,K_{i,j-1}+\frac1j\,K_{i,j-2}\qquad(j\ge2).
+\end{equation}
+Equivalently $K_{i,j}=R_j/(25^jj!)$, where the integers $R_j$ satisfy $R_0=1$, $R_1=2+i$ and
+$R_j=(2j+i)R_{j-1}+N(j-1)R_{j-2}$. This is \eqref{eq:rec} with the factor $n-i-j$ replaced
+by $N$.
+
+\begin{lemma}\label{lem:majorant}
+Let $n\ge625$, $i\in\{0,1,2\}$ and $0\le j\le n-i$. Then
+\[
+0\ \le\ [z^{j}]\,\frac{E(z)}{(1-z)^{2+i}}\ \le\ n^{j/2}K_{i,j} .
+\]
+Moreover $K_{i,j}\le4^{-j}$ for all $j\ge79$.
+\end{lemma}
+
+\begin{proof}
+Let $r_j$ be as in \eqref{eq:rec} and put $\omega_j=r_j/(j!\,n^{j/2})$, so that the middle
+term is $n^{j/2}\omega_j$. Then $\omega_0=1$ and $\omega_1=(2+i)/\sqrt n\le(2+i)/25$, and
+\eqref{eq:rec} becomes
+\[
+\omega_j=\frac{2j+i}{j\sqrt n}\,\omega_{j-1}+\frac{n-i-j}{n\,j}\,\omega_{j-2} .
+\]
+For $j\le n-i$ both coefficients are nonnegative. The first is at most $(2j+i)/(25j)$ and
+the second is at most $1/j$. Induction on $j$ gives $0\le\omega_j\le K_{i,j}$.
+
+For the last statement, exact computation gives $4^{j}K_{i,j}<10^{-3}$ for $j=79$ and
+$j=80$. If $j\ge81$ and the bound holds for $j-1$ and $j-2$, then \eqref{eq:majorant} gives
+$4^{j}K_{i,j}\le(8j+4i)/(25j)+16/j\le1$, because $17j\ge408$.
+\end{proof}
+
+By Lemma~\ref{lem:majorant}, for $3\le l\le n-2$,
+\[
+\alpha_l\le n^{l/2}K_{0,l},\qquad
+\beta_l\le\frac{n}{n-2}\,n^{(l-1)/2}K_{1,l-1},\qquad
+\gamma_l\le\frac{n^{2}}{(n-2)(n-3)}\,n^{(l-2)/2}K_{2,l-2} .
+\]
+Let $\lambda=\xi$ if $\xi\le0.1$, and
+$\lambda=1$ otherwise. Let $\theta,\mu_1,\mu_2,\mu_3$ be upper bounds for $\Theta$,
+$\Theta^2/(2\lambda)$, $2q\sqrt n/\lambda$ and $(u/2+\eta^2)/\lambda$. Collecting the powers
+of $n$ in the three terms of \eqref{eq:tail}, and using $n/(n-m)\le N/(N-m)$ for $m=1,2,3$,
+gives
+\begin{equation}\label{eq:taillarge}
+\frac{R(u,q,\eta)}{\lambda}\ \le\ \sum_{l\ge3}\frac{N}{N-1}\cdot\frac{\theta^{\,l-2}}{\binom{l+2}{2}}
+\Bigl(\mu_1\,K_{0,l}+\frac{N\mu_2}{N-2}\,K_{1,l-1}
++\frac{N^{2}\mu_3}{(N-2)(N-3)}\,K_{2,l-2}\Bigr).
+\end{equation}
+
+\begin{proposition}\label{prop:large}
+For each range of $\xi$ in the table, with the listed constants, the right side of
+\eqref{eq:taillarge} is below the lower bound for $F/\lambda$. Hence Theorem~\ref{thm:strict}
+holds for every $n\ge625$.
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+Range of $\xi$ & $\theta$ & $\mu_1$ & $\mu_2$ & $\mu_3$ & \eqref{eq:taillarge} $\le$ & $F/\lambda\ge$\\
+\midrule
+$0<\xi\le0.1$ & $0.70$ & $6.2$ & $0.25$ & $0.65$ & $0.0908849492$ & $0.57$\\
+$0.1\le\xi\le1/3$ & $1.23$ & $0.76$ & $0.082$ & $0.042$ & $0.0316819744$ & $0.08$\\
+$1/3\le\xi\le3/4$ & $1.80$ & $1.62$ & $0.082$ & $0.042$ & $0.1310211468$ & $0.19$\\
+$\xi\ge3/4$ & $2.10$ & $2.21$ & $0.082$ & $0.042$ & $0.2676767795$ & $0.29$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+\begin{proof}
+The values of $\theta$ come from \eqref{eq:theta1} and \eqref{eq:theta2}. In the first row,
+$H\ge1$ gives $1/\sqrt n\le\sqrt\xi$, so $\Theta\le3.25\rho\sqrt\xi$ and
+$\Theta^2/(2\xi)\le3.25^2\rho^2/2<6.2$. Also $2q\sqrt n/\xi\le6\rho^2/25<0.25$, and
+$u\le1.2\rho^2/n$ gives $(u/2+\eta^2)/\xi\le0.6\rho^2+3.25^2\rho^2/625<0.65$. In the other
+rows, $\mu_1\ge\theta^2/2$, $\mu_2\ge2.02/25$ and $\mu_3\ge1.66/50+2.1^2/625$. The last column
+is Step 3 at the left end of each range, since $\xi/(1+2\xi)$ is increasing.
+
+For the sums in \eqref{eq:taillarge}, the terms with $3\le l\le80$ are computed exactly
+from \eqref{eq:majorant}. For the other terms, Lemma~\ref{lem:majorant} gives
+$K_{i,j}\le4^{-j}$, so the term with index $l\ge81$ is at most
+\[
+\frac{N}{N-1}\cdot\frac{(\theta/4)^{\,l-2}}{\binom{83}{2}}
+\Bigl(\frac{\mu_1}{16}+\frac{N\mu_2}{4(N-2)}+\frac{N^{2}\mu_3}{(N-2)(N-3)}\Bigr).
+\]
+Since $\theta/4\le21/40$, these terms contribute less than $10^{-25}$ in total. The sixth
+column is the exact partial sum plus this remainder, rounded up.
+\end{proof}
+
+\section{Orders up to 8}\label{sec:small}
+
+For $n\le2$ there is nothing to prove. Let $3\le n\le8$, and assume as before that $H\ge1$
+and $\per A\le T$. The comparison of Corollary~\ref{cor:comparison} is too weak for these
+orders, but the budget of Section~\ref{sec:budget} is strong.
+
+\subsection*{The caps}
+Compute the caps $C_k$ and $H_{\max}$ as in step 1 of Section~\ref{sec:finite}, with the
+exact rational bound. The result is the following.
+\begin{center}
+\begin{tabular}{cclc}
+\toprule
+$n$ & $D_n$ & $C_1,C_2,\dots$ & $H_{\max}$\\
+\midrule
+$3$ & $2$ & $0,\,0$ & $0$\\
+$4$ & $9$ & $0,\,0,\,1$ & $0$\\
+$5$ & $44$ & $1,\,1,\,1,\,3$ & $1$\\
+$6$ & $265$ & $1,\,1,\,2,\,3,\,8$ & $1$\\
+$7$ & $1854$ & $2,\,2,\,2,\,4,\,7,\,14$ & $2$\\
+$8$ & $14833$ & $2,\,2,\,3,\,4,\,7,\,12,\,23$ & $8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:smallstructure}
+Assume $H\ge1$ and $\per A\le T$. Then $n\ge5$. If $5\le n\le8$, every entry of $U$ is at most
+$2$, and one of the following holds.
+\begin{itemize}
+\item[(a)] Every row and every column of $U$ contains at most one entry $2$.
+\item[(b)] $U$ or $U\T$ has exactly two entries $2$, and they lie in one row.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+For $n=3$ and $n=4$ the table gives $H\le H_{\max}=0$, a contradiction. For $n=5$ and $n=6$ it
+gives $H=1$, so $U$ has exactly one entry $2$ and no larger entry; this is case (a). For
+$n=7$ we have $H\le2$ and $C_1=2$. An entry $3$ would cost $3$, so all entries are at most
+$2$ and there are at most two entries $2$. If two of them share a line we are in case (b),
+otherwise in case (a). For $n=8$ we have $C_1=C_2=2$. So every line has half-cost at most $2$
+and all entries are at most $2$. If some row has half-cost $2$, all other rows have half-cost
+$0$; then $U$ has exactly two entries $2$, in one row, which is case (b). The same applies to
+columns. Otherwise every line has half-cost at most $1$, which is case (a).
+\end{proof}
+
+\begin{lemma}[Exhaustive check]\label{lem:exhaustive}
+Let $5\le n\le8$, and let $U\in Z(n,n-1)$ be a matrix with all entries at most $2$ and with
+$E\ge1$ entries equal to $2$, satisfying (a) or (b) of Lemma~\ref{lem:smallstructure}. Then
+$\per U>D_n$. The least permanents are the following.
+\begin{center}
+\begin{tabular}{ccccccccccc}
+\toprule
+ & & \multicolumn{8}{c}{case (a), by the number $E$ of entries $2$} & \\
+\cmidrule(lr){3-10}
+$n$ & $D_n$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & case (b)\\
+\midrule
+$5$ & $44$ & $48$ & $52$ & $56$ & $60$ & $64$ & & & & $48$\\
+$6$ & $265$ & $278$ & $292$ & $304$ & $320$ & $335$ & $349$ & & & $288$\\
+$7$ & $1854$ & $1916$ & $1980$ & $2040$ & $2108$ & $2174$ & $2256$ & $2344$ & & $1968$\\
+$8$ & $14833$ & $15186$ & $15548$ & $15892$ & $16272$ & $16643$ & $17068$ & $17521$ & $18001$ & $15504$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+\begin{proof}
+The proof is a computation in exact integer arithmetic.
+
+\emph{Case (a).} The entries $2$ lie in distinct rows and distinct columns. Permute rows and
+columns so that they are the cells $(i,i)$ with $i\le E$. A line that contains a $2$ has
+exactly two zeros and every other line has exactly one zero, and no zero lies at a cell
+$(i,i)$ with $i\le E$. Conversely every $(0,1)$-pattern of zeros with these properties gives a
+matrix of case (a). All such patterns are generated row by row, and for each pattern the
+permanent is computed exactly. For $n=8$ there are $32{,}259{,}875$ patterns.
+
+\emph{Case (b).} Let the two entries $2$ be at $(1,1)$ and $(1,2)$. Row $1$ has three zeros,
+say in columns $3,4,5$; these columns have no other zero. Columns $1$ and $2$ have two zeros
+each, in four distinct rows other than row $1$, say rows $2,3$ and rows $4,5$. The remaining
+$n-5$ rows and columns have one zero each, forming a permutation, which we place on the
+diagonal. So $U$ is unique up to permutations of rows and columns, and its permanent is
+computed directly.
+\end{proof}
+
+For $E=1$ the matrix of case (a) is unique up to permutations, and for these $n$ its
+permanent equals $D_n+D_{n-2}+2D_{n-3}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict}]
+For $3\le n\le8$, Lemmas~\ref{lem:smallstructure} and \ref{lem:exhaustive} contradict the
+assumption $\per A\le T$. For $9\le n\le624$ the theorem is
+Proposition~\ref{prop:certificate}, and for $n\ge625$ it is Proposition~\ref{prop:large}.
+\end{proof}
+
+\section{Remarks and open problems}\label{sec:remarks}
+
+\subsection*{Where the comparison is tight}
+The comparison $F>R$ has a comfortable margin for $n\ge11$. At $n=9$ it holds for every
+admissible $H$, but only by $1.5\cdot10^{-4}$ at $H=3$. At $n=10$ it needs the sharper inputs
+described in Section~\ref{sec:finite}. For $n=8$ and $3\le H\le8$ it fails with the bounds
+on $\eta$ of Section~\ref{sec:operator}, which is why Section~\ref{sec:small} uses an
+exhaustive check.
+
+\subsection*{Where integrality is used}
+The integrality of $U$ enters in three places: the budget of
+Proposition~\ref{prop:budget}, the bound of the absolute sum of a line of $\Delta$ by its sum
+of squares, and the moment floors of Lemma~\ref{lem:moments}. The gap between $H=0$ and
+$H\ge1$ is what makes the comparison strict.
+
+\subsection*{Real matrices}
+Let $A$ be a nonnegative real $n\times n$ matrix with all line sums $n-1$ and with a zero in
+every row and in every column. Is $\per A\ge D_n$, with equality only for the matrices
+$J-\Pi$? A positive answer would contain both Theorem~\ref{thm:main} and Conjecture 44 of
+\cite{Min87}.
+
+\subsection*{General line sums}
+Conjecture 24 remains open for $3\le k\le n-2$ in general. A new difficulty appears already
+for $k=n-2$: the set $\Lambda(n,k)$ then contains matrices with different permanents, so the
+target is itself a minimum over a family.
+
+\subsection*{Formal verification}
+Theorem~\ref{thm:main} has been formalized in Lean~4 \cite{dMU21} with the library Mathlib
+\cite{Mat20}. The Lean development accompanies this paper as ancillary files. The numbers
+quoted in Sections~\ref{sec:finite} and~\ref{sec:small} are printed by its scripts
+\texttt{Bands.lean} and \texttt{SmallOrders.lean}.
+
+\subsection*{Use of AI tools}
+The main argument of this paper, namely the proof for $n\ge12$ in
+Sections~\ref{sec:capacity}--\ref{sec:large} and the computational procedure of
+Section~\ref{sec:finite} in its original form, was obtained with cosecant.ai, an AI
+research agent, which proposed the proof strategy and produced the arguments. The agent
+cosecant.ai is a product of Coresource AI, Inc., with which the authors are affiliated.
+Further AI assistance was used for the treatment of the orders $n\le11$, for the Lean
+formalization, and in preparing the manuscript. The authors directed the research and take
+full responsibility for the content of the paper.
+
+\subsection*{Acknowledgments}
+The authors extend special thanks to Luca Labardini, who was instrumental in the original
+architecture of the AI research agent cosecant.ai.
+
+\begin{thebibliography}{Lav26b}
+
+\bibitem[BB09]{BB09}
+J. Borcea and P. Br\"and\'en, \emph{The Lee--Yang and P\'olya--Schur programs. I. Linear
+operators preserving stability}, Invent. Math. \textbf{177} (2009), 541--569.
+
+\bibitem[Bur95]{Bur95}
+J. B. Burghduff, \emph{Minimum permanents of doubly stochastic matrices with zero main
+diagonal}, Linear Multilinear Algebra \textbf{40} (1995), 125--140.
+
+\bibitem[CW05]{CW05}
+G.-S. Cheon and I. M. Wanless, \emph{An update on Minc's survey of open problems involving
+permanents}, Linear Algebra Appl. \textbf{403} (2005), 314--342.
+
+\bibitem[dMU21]{dMU21}
+L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and programming language},
+Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci., vol.~12699, Springer, Cham,
+2021, pp.~625--635.
+
+\bibitem[Ego81]{Ego81}
+G. P. Egorychev, \emph{The solution of van der Waerden's problem for permanents}, Adv. Math.
+\textbf{42} (1981), 299--305.
+
+\bibitem[Fal81]{Fal81}
+D. I. Falikman, \emph{Proof of the van der Waerden conjecture regarding the permanent of a
+doubly stochastic matrix}, Mat. Zametki \textbf{29} (1981), 931--938; English translation:
+Math. Notes \textbf{29} (1981), 475--479.
+
+\bibitem[Gur08]{Gur08}
+L. Gurvits, \emph{Van der Waerden/Schrijver--Valiant like conjectures and stable (aka
+hyperbolic) homogeneous polynomials: one theorem for all}, Electron. J. Combin. \textbf{15}
+(2008), Research Paper 66.
+
+\bibitem[Lav26a]{Lav26a}
+Y. Lavi, \emph{The permanent minimum for zero-diagonal doubly stochastic matrices}, preprint,
+29 November 2026, Hexagon 2611.01374v1; supplement at
+\href{https://doi.org/10.5281/zenodo.24656925}{doi:10.5281/zenodo.24656925}.
+
+\bibitem[Lav26b]{Lav26b}
+Y. Lavi, \emph{Minc's list: Conjecture 24}, web page,
+\url{https://yair-lavi.com/mincs-list/conjecture-24/}, accessed 13 December 2026.
+
+\bibitem[LS10]{LS10}
+M. Laurent and A. Schrijver, \emph{On Leonid Gurvits's proof for permanents}, Amer. Math.
+Monthly \textbf{117} (2010), 903--911.
+
+\bibitem[Mat20]{Mat20}
+The mathlib Community, \emph{The Lean mathematical library}, Proceedings of the 9th ACM
+SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, New York,
+2020, pp.~367--381.
+
+\bibitem[Min78]{Min78}
+H. Minc, \emph{Permanents}, Encyclopedia of Mathematics and its Applications, vol.~6,
+Addison-Wesley, Reading, MA, 1978.
+
+\bibitem[Min83]{Min83}
+H. Minc, \emph{Theory of permanents 1978--1981}, Linear Multilinear Algebra \textbf{12}
+(1983), 227--263.
+
+\bibitem[Min87]{Min87}
+H. Minc, \emph{Theory of permanents 1982--1985}, Linear Multilinear Algebra \textbf{21}
+(1987), 109--148.
+
+\bibitem[Sch98]{Sch98}
+A. Schrijver, \emph{Counting $1$-factors in regular bipartite graphs}, J. Combin. Theory
+Ser. B \textbf{72} (1998), 122--135.
+
+\bibitem[Wag11]{Wag11}
+D. G. Wagner, \emph{Multivariate stable polynomials: theory and applications}, Bull. Amer.
+Math. Soc. \textbf{48} (2011), 53--84.
+
+\bibitem[Wan06]{Wan06}
+I. M. Wanless, \emph{Addendum to Schrijver's work on minimum permanents}, Combinatorica
+\textbf{26} (2006), 743--745.
+
+\end{thebibliography}
+
+\end{document}

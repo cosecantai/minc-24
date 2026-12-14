@@ -1,0 +1,1578 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{conjecture}{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\capac}{cap}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\te}{\widetilde{e}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cP}{\mathcal{P}}
+
+\title[The line-sum $n-1$ case of Minc's Conjecture 24]{The line-sum \texorpdfstring{$n-1$}{n-1} case of Minc's Conjecture 24}
+
+\author{Sidhartha Mani}
+\author{Pranjal Mittal}
+\address{Coresource AI, Inc., San Francisco, CA, USA}
+\email[S. Mani]{sid@coresource.ai}
+\email[P. Mittal]{pranjal@coresource.ai}
+
+\subjclass[2020]{15A15, 15B36, 15B51, 05A05}
+\keywords{permanent, integer matrix, doubly stochastic matrix, derangement, Minc's conjectures}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every $n\times n$ matrix of nonnegative integers whose rows and columns
+all sum to $n-1$ has permanent at least the derangement number
+$D_n=n!\sum_{j=0}^{n}(-1)^j/j!$, with equality exactly for the $(0,1)$-matrices $J-\Pi$,
+where $J$ is the all-ones matrix and $\Pi$ is a permutation matrix. This settles the case
+$k=n-1$ of Minc's Conjecture 24, which asserts that among nonnegative integer matrices
+with all line sums $k$ the minimum permanent is attained by a $(0,1)$-matrix.
+The proof expands the permanent of the doubly stochastic matrix $U/(n-1)$ about $J/n$ and
+measures the distance of $U$ from the $(0,1)$-matrices by the even integer
+$V=\sum u_{ij}(u_{ij}-1)$. A capacity inequality for stable polynomials bounds $V$, the terms
+of degree at most four are evaluated exactly, and the terms of higher degree are controlled
+by the sharp polarization constant of the elementary symmetric polynomials on centered
+vectors. For $n\ge200$ the argument is carried out by hand: three successive applications of
+the comparison give $V<2$, hence $V=0$. For $12\le n\le199$ the same comparison is verified in
+exact rational arithmetic on $1{,}279$ cells, and the orders $n\le11$ are treated separately.
+The theorem has been formally verified in the Lean 4 proof assistant.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The permanent of an $n\times n$ matrix $A=(a_{ij})$ is
+\[
+\per A=\sum_{\pi}\prod_{i=1}^{n}a_{i\pi(i)},
+\]
+where $\pi$ runs over the permutations of $\{1,\dots,n\}$; see \cite{Min78} for background.
+For integers $1\le k\le n$ let $\Lambda(n,k)$ be the set of $n\times n$ $(0,1)$-matrices with
+all row and column sums equal to $k$, and let $Z(n,k)$ be the set of $n\times n$ matrices of
+nonnegative integers with all row and column sums equal to $k$. In graph terms,
+$\Lambda(n,k)$ is the set of $k$-regular bipartite graphs on $n+n$ vertices, $Z(n,k)$ allows
+multiple edges, and the permanent counts perfect matchings.
+
+\begin{conjecture}[Minc \cite{Min83}; Conjecture 24 in \cite{CW05}]
+For all $1\le k\le n$, the permanent attains its minimum over $Z(n,k)$ at a $(0,1)$-matrix:
+\[
+\min\{\per A: A\in Z(n,k)\}=\min\{\per A: A\in\Lambda(n,k)\}.
+\]
+\end{conjecture}
+
+Integrality is essential. Every nonnegative real matrix with all line sums $k$ has permanent
+at least $n!(k/n)^n$, with equality only for $(k/n)J$, by the theorem of Egorychev and
+Falikman \cite{Ego81,Fal81}. So for $k<n$ the minimum over real matrices lies strictly below
+the minimum over $\Lambda(n,k)$.
+
+\subsection*{What was known}
+The cases $k=1$, $k=2$ and $k=n$ are elementary. Schrijver \cite{Sch98} proved that
+$\per A\ge\bigl((k-1)^{k-1}/k^{k-2}\bigr)^n$ for every $A\in Z(n,k)$, and Wanless
+\cite{Wan06} showed that the minima over $\Lambda(n,k)$ and over $Z(n,k)$ have the same
+exponential growth rate in $n$, which confirmed Conjecture 23 of the same list. Neither
+result decides the conjecture for any given pair $(n,k)$. The survey of Cheon and Wanless
+records no progress on Conjecture 24 \cite{CW05}. A status page maintained by Lavi
+\cite{Lav26b} reports computer verification for all $1\le k\le n\le 7$ and for $(n,k)=(8,3)$.
+
+\subsection*{The result}
+We settle the case $k=n-1$ for every $n$. Write $D_n$ for the number of derangements of $n$
+symbols, so that $D_n=n!\sum_{j=0}^{n}(-1)^j/j!$.
+
+\begin{theorem}\label{thm:main}
+Let $n\ge1$ and let $U$ be an $n\times n$ matrix of nonnegative integers with all row and
+column sums equal to $n-1$. Then $\per U\ge D_n$. Equality holds if and only if $U$ is a
+$(0,1)$-matrix, that is, $U=J-\Pi$ for a permutation matrix $\Pi$, where $J$ is the all-ones
+matrix.
+\end{theorem}
+
+Every matrix in $\Lambda(n,n-1)$ has the form $J-\Pi$ and has permanent $D_n$. So
+Theorem~\ref{thm:main} gives Conjecture 24 for $k=n-1$, and shows that the integer minimizers
+are exactly the $(0,1)$-matrices.
+
+\subsection*{Why the case is delicate}
+The real matrix $\frac{n-1}{n}J$ has permanent $n!\bigl(\frac{n-1}{n}\bigr)^n$, and $D_n$
+exceeds this number only by the factor $1+\frac1{2n}+O(n^{-2})$. A proof must therefore
+separate integer matrices from nearly uniform real matrices at relative precision $1/n$.
+
+\subsection*{Method}
+We expand the permanent of the doubly stochastic matrix $A=U/(n-1)$ about $J/n$, and we
+measure the distance of $U$ from the $(0,1)$-matrices by the even integer
+$V=\sum_{i,j}u_{ij}(u_{ij}-1)$. Three estimates are combined. A capacity inequality for
+stable polynomials, applied to the lines of largest cost, bounds $V$ and the cost of every
+line (Sections~\ref{sec:capacity} and \ref{sec:budget}). The terms of degree at most four in
+the expansion are evaluated exactly and bounded below using integrality
+(Section~\ref{sec:expansion}). The terms of degree $k\ge5$ are bounded above by means of
+the largest absolute value $E_{n,k}$ of the elementary symmetric polynomial $e_k$ on
+centered unit vectors, which is also the norm of the polarization of $e_k$ and which we
+evaluate exactly (Section~\ref{sec:polar}).
+
+For $n\ge200$ the estimates are combined by hand, in three steps. The a priori bounds give
+$\|A-J/n\|_F^2\le4/(n-1)$. With this, the comparison gives $V\le8$. With that, it gives
+$V<2$, and therefore $V=0$ (Section~\ref{sec:large}). For $12\le n\le199$ the same comparison
+is verified in exact rational arithmetic on $1{,}279$ cells, which cover all $138{,}500$
+pairs $(n,V)$ allowed by the capacity inequality (Section~\ref{sec:finite}). Eight of these
+cells need a second bound for the terms of high degree, proved in Section~\ref{sec:split}.
+For $n\le11$ the estimates are too weak. Orders $n\le8$ follow from the capacity inequality
+and a short exhaustive check (Section~\ref{sec:small}), and orders $9$, $10$ and $11$
+from a separate finite analysis (Section~\ref{sec:nineeleven}). Theorem~\ref{thm:main} has
+been formally verified in Lean 4 with Mathlib; see Section~\ref{sec:remarks}.
+
+\subsection*{Relation to the zero-diagonal problem}
+Conjecture 44 of Minc's list \cite{Min87} states that a doubly stochastic matrix with zero
+diagonal has permanent at least $D_n/(n-1)^n$, with equality only for $(J-I)/(n-1)$.
+Burghduff \cite{Bur95} proved that this matrix is a strict local minimizer, and Lavi
+\cite{Lav26a} has announced a proof of the conjecture. If the zero cells of $U$ contain $n$
+cells with one in each row and column, then after a column permutation $U/(n-1)$ has zero
+diagonal, and that statement would give Theorem~\ref{thm:main} for such $U$. Not every $U$
+has this property: the $3\times3$ matrix with rows $(2,0,0)$, $(0,1,1)$, $(0,1,1)$ does not.
+Our proof does not use the zero-diagonal theorem and makes no assumption on the zero cells.
+
+We adapt several devices from \cite{Lav26a}: the capacity bound on selected columns, the
+centered expansion, the use of real polarization for the terms of high degree, and the
+split-tensor estimate of Section~\ref{sec:split}. Each is proved here in full. What is new
+is the systematic use of integrality. The quantity $V$ is an even integer; the capacity
+inequality becomes a budget for the costs of the heaviest lines
+(Section~\ref{sec:budget}); the third and fourth moments have integer floors
+(Section~\ref{sec:expansion}); and the spectral norm is bounded from the costs alone
+(Section~\ref{sec:split}). For $n\ge200$ this turns the comparison into a contraction that
+can only stop at $V=0$.
+
+\section{Notation and outline of the proof}\label{sec:notation}
+
+Throughout, $n\ge3$ and $d=n-1$; further restrictions on $n$ are stated where they are
+needed. A \emph{line} of a matrix is a row or a column, $J$ is the all-ones matrix and $I$
+the identity. Fix an $n\times n$ matrix $U=(u_{ij})$ of nonnegative integers with all line
+sums $d$, and put
+\[
+A=\frac{U}{d},\qquad P=\frac{J}{n},\qquad Q=I-P,\qquad X=U-J,\qquad B=A-P .
+\]
+Then $A$ is doubly stochastic. The \emph{cost} of an entry $u$ is $u(u-1)$, the cost of a
+line is the sum of the costs of its entries, and
+\[
+V=\sum_{i,j}u_{ij}(u_{ij}-1)
+\]
+is the total cost, which is the sum of the row costs and also the sum of the column costs.
+All costs are even nonnegative integers. An entry $2$ costs $2$ and an entry $3$ costs $6$.
+We write $\|\cdot\|_F$ for the Frobenius norm and $\|\cdot\|_{\op}$ for the spectral norm,
+and we put
+\[
+r=\|B\|_F,\qquad q=\frac dn .
+\]
+
+\begin{lemma}\label{lem:identities}
+\begin{itemize}
+\item[(a)] $X$ has integer entries, all at least $-1$, and all its line sums are $-1$. A line
+of $X$ that comes from a line of $U$ of cost $v$ has sum of squares $1+v$.
+\item[(b)] $B=(X+P)/d=QXQ/d$. All line sums of $B$ are zero, and every entry of $B$ is at
+least $-1/n$.
+\item[(c)] A line of $B$ that comes from a line of $U$ of cost $v$ has sum of squares
+$(q+v)/d^2$, and $r^2=(d+V)/d^2$.
+\item[(d)] $V=0$ if and only if $U=J-\Pi$ for a permutation matrix $\Pi$, and then
+$\per U=D_n$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) The line sums of $X$ are $d-n=-1$. On a line, $\sum(u-1)^2=\sum u(u-1)-\sum u+n=v-d+n$.
+(b) We have $U/d-J/n=(X+(1-d/n)J)/d=(X+P)/d$. Since the line sums of $X$ are $-1$,
+$PX=XP=-P$ and $PXP=-P$, so $QXQ=X+P$. The entries of $B$ are $u_{ij}/d-1/n\ge-1/n$.
+(c) On a line, $\sum(x+1/n)^2=(1+v)-2/n+1/n=v+q$, where $x$ runs over the entries of the
+line of $X$. Summing over the $n$ rows gives $d^2r^2=nq+V=d+V$.
+(d) $V=0$ means that all entries are $0$ or $1$. Then every line has exactly one zero, the
+zeros form a permutation matrix $\Pi$, and $\per(J-\Pi)$ counts the permutations that avoid
+the cells of $\Pi$.
+\end{proof}
+
+We also fix the constants
+\[
+\delta_m=\frac{m!}{m^m},\qquad G(m)=\Bigl(\frac{m-1}{m}\Bigr)^{m-1}\ \ (G(1)=1),\qquad
+T=\frac{D_n}{d^{\,n}},\qquad \tau=\frac{T}{\delta_n},
+\]
+\[
+a_k=\frac{n^k}{n(n-1)\cdots(n-k+1)}\quad(0\le k\le n),\qquad \beta=\frac{n}{2d^{3}} .
+\]
+Thus $\delta_m=G(1)G(2)\cdots G(m)$, and $\per U\le D_n$ means $\per A\le T$.
+
+For $n=1$ the only matrix is $(0)$, with permanent $0=D_1$, and for $n=2$ every matrix in
+$Z(2,1)$ is a permutation matrix, with permanent $1=D_2$. By Lemma~\ref{lem:identities}(d),
+Theorem~\ref{thm:main} is therefore equivalent to the following statement.
+
+\begin{theorem}\label{thm:strict}
+Let $n\ge3$ and $V\ge2$. Then $\per A>T$.
+\end{theorem}
+
+We call $U$ a \emph{competitor} if $V\ge2$ and $\per A\le T$. The task is to show that there
+are no competitors.
+
+\subsection*{Outline}
+Section~\ref{sec:capacity} bounds $\per A$ from below in terms of any chosen set of parallel
+lines. With integrality this limits the cost carried by the $k$ heaviest lines of a
+competitor, and so $V$ itself (Section~\ref{sec:budget}). Section~\ref{sec:expansion} expands
+$\per A/\delta_n$ about $P$ into terms $H_k$ of degree $k$ in $B$ and bounds $H_3$ and $H_4$
+from below. Section~\ref{sec:polar} bounds $|H_k|$ from above for every $k$. In
+Section~\ref{sec:large} these bounds are combined for $n\ge200$. Section~\ref{sec:split}
+gives a second upper bound for $|H_k|$, and Section~\ref{sec:finite} treats
+$12\le n\le199$. Sections~\ref{sec:small} and \ref{sec:nineeleven} treat $n\le11$.
+
+\section{A capacity lower bound on selected lines}\label{sec:capacity}
+
+\begin{proposition}\label{prop:capacity}
+Let $A=(a_{ij})$ be an $n\times n$ doubly stochastic matrix and let $K$ be a set of $k<n$
+columns. Then
+\begin{equation}\label{eq:capacity}
+\per A\ \ge\ \delta_{n-k}\prod_{j\in K}\ \prod_{i=1}^{n}(1-a_{ij})^{\,1-a_{ij}},
+\end{equation}
+with the convention $0^0=1$. By transposition the same holds for a set of $k$ rows.
+\end{proposition}
+
+For empty $K$ this is the van der Waerden bound $\per A\ge\delta_n$, in the form proved by
+Gurvits \cite{Gur08,LS10}. The selected-column device is adapted from Lavi \cite{Lav26a}. We
+give a complete proof.
+
+A polynomial with real coefficients is \emph{stable} if it has no zero whose coordinates all
+lie in the open upper half-plane. We use the following standard facts \cite{BB09,Wag11}. A
+product of stable polynomials is stable. Setting two variables equal preserves stability. A
+partial derivative of a stable polynomial, and its specialization at a real value of one
+variable, are each stable or identically zero.
+
+For a polynomial $p$ with nonnegative coefficients and exponents $\gamma_i\ge0$, the
+\emph{capacity} of $p$ at $\gamma$ is
+$\capac_\gamma(p)=\inf_{x>0}p(x)/\prod_i x_i^{\gamma_i}$.
+
+\begin{lemma}[Eliminating a pair of variables]\label{lem:pair}
+Let $p$ be a stable polynomial with nonnegative coefficients and of degree at most one in each
+of the variables $z$ and $w$. Let $p^{*}$ be the coefficient of $s$ in $p$ after the
+substitution $z=w=s$. Fix $0<b<1$ and exponents on the other variables. Then $p^{*}$ is stable
+or zero, and
+\[
+\capac(p^{*})\ \ge\ b^{\,b}(1-b)^{1-b}\,\capac(p),
+\]
+where $p$ carries the exponent $b$ on $z$ and $1-b$ on $w$.
+\end{lemma}
+
+\begin{proof}
+$p^{*}$ is the derivative at $s=0$ of $p(s,s)$, so it is stable or zero. Fix positive values
+of the other variables and write $p=c_{00}+c_{10}z+c_{01}w+c_{11}zw$. Stability gives
+$c_{10}c_{01}\ge c_{00}c_{11}$. Indeed, for $z$ in the upper half-plane the zero
+$w=-(c_{00}+c_{10}z)/(c_{01}+c_{11}z)$ has imaginary part
+$-(c_{10}c_{01}-c_{00}c_{11})\operatorname{Im}z/|c_{01}+c_{11}z|^2$, which cannot be positive.
+Put $z=\lambda w$ and minimize over $w>0$:
+\begin{align*}
+\inf_{z,w>0}\frac{p}{z^{b}w^{1-b}}
+&=\inf_{\lambda>0}\frac{c_{10}\lambda+c_{01}+2\sqrt{c_{00}c_{11}\lambda}}{\lambda^{b}}
+\le\inf_{\lambda>0}\frac{(\sqrt{c_{10}\lambda}+\sqrt{c_{01}})^{2}}{\lambda^{b}}\\
+&=\frac{c_{10}^{\,b}c_{01}^{\,1-b}}{\bigl(b^{b}(1-b)^{1-b}\bigr)^{2}}
+\le\frac{c_{10}+c_{01}}{b^{b}(1-b)^{1-b}} .
+\end{align*}
+The last equality is a minimization in $\sqrt\lambda$, and the last inequality is the
+weighted arithmetic--geometric mean inequality. Since $p^{*}=c_{10}+c_{01}$ at the chosen
+values, dividing by the monomial in the other variables and taking the infimum gives the
+claim.
+\end{proof}
+
+\begin{lemma}[Gurvits \cite{Gur08}]\label{lem:gurvits}
+Let $p$ be a stable homogeneous polynomial of degree $m$ in $m$ variables with nonnegative
+coefficients. Then the coefficient of $x_1x_2\cdots x_m$ in $p$ is at least $\delta_m$ times
+the capacity of $p$ at the exponents $(1,\dots,1)$.
+\end{lemma}
+
+\begin{proof}
+Fix positive values of $x_1,\dots,x_{m-1}$. As a polynomial in $t=x_m$, $p$ has degree at most
+$m$ and only real nonpositive zeros. So $p(t)=c_0\prod_{i=1}^{m}(1+c_it)$ with all $c_i\ge0$,
+and $p'(0)=c_0\sum_ic_i$. The arithmetic--geometric mean inequality gives
+$p(t)\le c_0\bigl(1+p'(0)t/(mc_0)\bigr)^m$. Minimizing over $t>0$ shows that
+$\inf_{t>0}p(t)/t\le p'(0)/G(m)$; this also holds when $c_0=0$. So passing to the coefficient
+of $x_m$ keeps at least the fraction $G(m)$ of the capacity. That coefficient is stable, and
+homogeneous of degree $m-1$ in $m-1$ variables. Repeating the step gives the factor
+$G(m)G(m-1)\cdots G(1)=\delta_m$.
+\end{proof}
+
+\begin{remark}\label{rem:degree}
+If $p$ has degree at most $s<m$ in the variable $x_m$, the product in the proof has at most
+$s$ factors and the same argument gives the factor $G(s)\ge G(m)$ for this step. So at each
+step $G(m)$ may be replaced by $G(\min(m,s))$, where $s$ bounds the degree in the variable
+that is removed. This refinement is used only in Section~\ref{sec:nineeleven}.
+\end{remark}
+
+\begin{proof}[Proof of Proposition~\ref{prop:capacity}]
+Assume first that all entries of $A$ are positive. Take variables $x_j$ for $j\notin K$, and
+$z_{ij}$, $w_{ij}$ for $1\le i\le n$ and $j\in K$. Let
+\[
+\Phi=\prod_{i=1}^{n}\Bigl(\sum_{j\notin K}a_{ij}x_j+\sum_{j\in K}a_{ij}z_{ij}\Bigr)\ \cdot\
+\prod_{j\in K}\Bigl(\sum_{i=1}^{n}\ \prod_{l\ne i}w_{lj}\Bigr).
+\]
+Each factor of the first product is a linear form with nonnegative coefficients. Each factor
+of the second equals $\bigl(\prod_lw_{lj}\bigr)\bigl(\sum_i1/w_{ij}\bigr)$. None of these
+factors vanishes when all variables lie in the upper half-plane, so $\Phi$ is stable. Give the
+exponent $1$ to every $x_j$, $a_{ij}$ to $z_{ij}$, and $1-a_{ij}$ to $w_{ij}$. The weighted
+arithmetic--geometric mean inequality, with weights $a_{ij}$ along row $i$ in the first
+product and along column $j$ in the second, gives
+\[
+\capac(\Phi)\ \ge\ \prod_{j\in K}\prod_{i=1}^{n}a_{ij}^{-a_{ij}} .
+\]
+Apply Lemma~\ref{lem:pair} to each pair $(z_{ij},w_{ij})$ with $b=a_{ij}$. The resulting
+polynomial $\Psi$ in the variables $x_j$ has capacity at least the product in
+\eqref{eq:capacity} at the exponents $(1,\dots,1)$.
+
+To identify $\Psi$, take a monomial of $\Phi$ in which, after the substitutions, every pair
+variable occurs exactly once. For each $j\in K$ the second product omits one row $\iota(j)$.
+Then row $\iota(j)$ of the first product must select $z_{\iota(j)j}$, and no other row may
+select a variable of column $j$. So $\iota$ is an injection from $K$ into the rows, and
+\[
+\Psi(x)=\sum_{\iota}\ \prod_{j\in K}a_{\iota(j)j}\ \prod_{i\notin\iota(K)}\ \sum_{j\notin K}a_{ij}x_j .
+\]
+$\Psi$ is stable and homogeneous of degree $n-k$ in $n-k$ variables. By Laplace expansion
+along the columns in $K$, the coefficient of $\prod_{j\notin K}x_j$ in $\Psi$ is $\per A$.
+Lemma~\ref{lem:gurvits} now gives \eqref{eq:capacity}. For a general doubly stochastic $A$,
+apply \eqref{eq:capacity} to $(1-\varepsilon)A+\varepsilon P$ and let $\varepsilon\to0$.
+\end{proof}
+
+\section{The integer budget}\label{sec:budget}
+
+\begin{proposition}[Integral gain]\label{prop:gain}
+Let $u_1,\dots,u_n$ be the entries of a line of $U$, let $v$ be its cost, and put
+$b_i=u_i/d$. Then
+\begin{equation}\label{eq:gain}
+\prod_{i=1}^{n}(1-b_i)^{1-b_i}\ \ge\ G(d)\,e^{\beta v}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $0\le x\le1$ we have $(1-x)\log(1-x)=-x+\sum_{h\ge2}x^h/(h(h-1))$, with the value $0$ at
+$x=1$. Summing over the line and using $\sum_ib_i=1$,
+\[
+\sum_{i}(1-b_i)\log(1-b_i)=-1+\sum_{h\ge2}\frac{1}{h(h-1)\,d^{h}}\sum_{i}u_i^{h}.
+\]
+For a line with $d$ ones and one zero every inner sum equals $d$, and the left side is
+$(d-1)\log(1-1/d)=\log G(d)$. In general $\sum_iu_i^h\ge\sum_iu_i=d$, because the $u_i$ are
+nonnegative integers. For $h=2$ the excess $\sum_iu_i^2-d$ equals $v$. For $h=3$ the excess is
+$\sum_iu_i(u_i-1)(u_i+1)\ge3v$, because $u(u-1)(u-2)\ge0$ for every nonnegative integer $u$.
+Hence
+\[
+\sum_{i}(1-b_i)\log(1-b_i)\ \ge\ \log G(d)+\frac{v}{2d^{2}}+\frac{3v}{6d^{3}}
+=\log G(d)+\beta v .\qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Budget]\label{cor:budget}
+Assume $\per A\le T$. Let $K$ be a set of $k<n$ parallel lines of $U$, with costs $v_i$. Then
+\begin{equation}\label{eq:budget}
+\exp\Bigl(\beta\sum_{i\in K}v_i\Bigr)\ \le\ R_k:=\frac{T}{\delta_{n-k}\,G(d)^{k}} .
+\end{equation}
+Moreover
+\begin{equation}\label{eq:logRk}
+\log R_k=\log\tau+\sum_{j=n-k+1}^{n}\bigl(\log G(j)-\log G(d)\bigr).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Apply \eqref{eq:capacity} to the lines in $K$, bound each of the $k$ inner products by
+\eqref{eq:gain}, and compare with $\per A\le T$. For \eqref{eq:logRk} use $T=\tau\delta_n$
+and $\delta_n/\delta_{n-k}=\prod_{j=n-k+1}^{n}G(j)$.
+\end{proof}
+
+\begin{corollary}[Caps]\label{cor:caps}
+Let $\mathcal K$ be a set of indices $k<n$, and for $k\in\mathcal K$ let $z_k$ be an even
+integer such that the $k$ largest row costs, and the $k$ largest column costs, sum to at most
+$z_k$. Then
+\[
+V\ \le\ V_{\max}:=\min_{k\in\mathcal K}\Bigl(z_k+2(n-k)\Bigl\lfloor\frac{z_k}{2k}\Bigr\rfloor\Bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+The $k$-th largest cost is an even integer and is at most $z_k/k$, so it is at most
+$2\lfloor z_k/(2k)\rfloor$. Each of the other $n-k$ costs is no larger.
+\end{proof}
+
+\section{The centered expansion through degree four}\label{sec:expansion}
+
+For a real $n\times n$ matrix $C$ and $0\le k\le n$ let $\sigma_k(C)$ be the sum of the
+permanents of all $k\times k$ submatrices of $C$, with $\sigma_0=1$. Equivalently,
+\begin{equation}\label{eq:ordered}
+k!\,\sigma_k(C)=\sum_{(i_1,\dots,i_k)}\ \sum_{(j_1,\dots,j_k)}\ \prod_{t=1}^{k}c_{i_tj_t},
+\end{equation}
+where both sums run over the $k$-tuples of distinct indices. For the matrix $B$ of
+Section~\ref{sec:notation} we put
+\[
+H_k=a_k\,\sigma_k(B)\qquad(0\le k\le n).
+\]
+The condition that indices are distinct is handled by the following identity, which is used
+again in Section~\ref{sec:polar}.
+
+\begin{lemma}\label{lem:distinct}
+Let $i_1,\dots,i_k$ be elements of a set. Then
+\[
+\sum_{\pi\in S_k}\sgn(\pi)\prod_{c}\,\bigl[\,i\text{ is constant on }c\,\bigr]
+=\bigl[\,i_1,\dots,i_k\text{ are distinct}\,\bigr],
+\]
+where $c$ runs over the cycles of $\pi$, and a bracket is $1$ if the statement in it is true
+and $0$ otherwise.
+\end{lemma}
+
+\begin{proof}
+The permutations with a nonzero term are those that preserve the labelling $t\mapsto i_t$.
+They form the product of the symmetric groups of the classes of equal labels, and the sum of
+the signs over a symmetric group is $1$ if the group is trivial and $0$ otherwise.
+\end{proof}
+
+\begin{lemma}[Expansion]\label{lem:expansion}
+Let $B$ be a real $n\times n$ matrix with all line sums zero, and let $r=\|B\|_F$. Let $L_R$
+be the sum of the squares of the numbers $\sum_jb_{ij}^2$ over the rows $i$, and $L_C$ the
+corresponding sum over the columns. Then
+\begin{equation}\label{eq:expansion}
+\frac{\per(P+B)}{\delta_n}=\sum_{k=0}^{n}a_k\,\sigma_k(B),
+\end{equation}
+and
+\begin{align}
+\sigma_1(B)&=0,\qquad \sigma_2(B)=\frac{r^2}{2},\qquad \sigma_3(B)=\frac23\sum_{i,j}b_{ij}^3,
+\label{eq:sigma23}\\
+\sigma_4(B)&=\frac{r^4}{8}+\frac{\|BB\T\|_F^2}{4}-\frac34\,(L_R+L_C)+\frac32\sum_{i,j}b_{ij}^4 .
+\label{eq:sigma4}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Expand $\per(P+B)=\sum_\pi\prod_i(1/n+b_{i\pi(i)})$ and collect the terms according to the set
+of rows in which the factor $b$ is taken. If this set has $k$ elements, the chosen entries
+form a partial matching, which is completed by $(n-k)!$ permutations, each with weight
+$n^{-(n-k)}$. So $\per(P+B)=\sum_k(n-k)!\,n^{k-n}\sigma_k(B)$, and dividing by $\delta_n$ gives
+\eqref{eq:expansion}.
+
+In \eqref{eq:ordered} apply Lemma~\ref{lem:distinct} to the row indices and to the column
+indices. This gives
+\[
+k!\,\sigma_k(B)=\sum_{\pi,\pi'\in S_k}\sgn(\pi)\sgn(\pi')\,N(\pi,\pi'),
+\]
+where $N(\pi,\pi')$ is the sum of $\prod_tb_{i_tj_t}$ over all $i\in\{1,\dots,n\}^k$ constant
+on the cycles of $\pi$ and all $j$ constant on the cycles of $\pi'$. If $\pi$ has a fixed
+point $t$, the index $i_t$ is free and occurs in one factor only, so $N(\pi,\pi')=0$ because
+the column sums of $B$ vanish. The same holds for $\pi'$. So only permutations without fixed
+points contribute.
+
+For $k=1$ there are none. For $k=2$ there is the transposition, and $N=\sum b_{ij}^2=r^2$.
+For $k=3$ there are the two $3$-cycles, which are even, and each of the four pairs gives
+$N=\sum b_{ij}^3$; so $6\sigma_3=4\sum b_{ij}^3$. For $k=4$ there are six $4$-cycles, which
+are odd, and three products of two disjoint transpositions, which are even. Two $4$-cycles
+give $N=\sum b_{ij}^4$, in $36$ ways. A $4$-cycle on the rows and a product of two
+transpositions on the columns give $N=\sum_i(\sum_jb_{ij}^2)^2=L_R$, in $18$ ways and with
+sign $-1$; the symmetric case gives $-18L_C$. Two products of transpositions give
+$N=(\sum b_{ij}^2)^2=r^4$ if they are equal ($3$ ways) and
+$N=\sum_{i,i'}(\sum_jb_{ij}b_{i'j})^2=\|BB\T\|_F^2$ if they are different ($6$ ways). Hence
+$24\sigma_4=36\sum b_{ij}^4-18(L_R+L_C)+3r^4+6\|BB\T\|_F^2$.
+\end{proof}
+
+\begin{lemma}[Lower bounds for degrees three and four]\label{lem:floors}
+Let $B$ be the matrix of Section~\ref{sec:notation}.
+\begin{itemize}
+\item[(a)] If every line of $B$ has sum of squares at most $\mu$, then
+\begin{equation}\label{eq:floorA}
+\sigma_3(B)\ \ge\ -\frac{2r^2}{3n},\qquad \sigma_4(B)\ \ge\ r^2\Bigl(\frac{r^2}{8}-\frac{5\mu}{4}\Bigr).
+\end{equation}
+\item[(b)] Let $s_2$ be an upper bound for the sum of the squares of the row costs and for
+the sum of the squares of the column costs, and put
+\begin{gather*}
+C_3=\frac{-n+3+(3V-2)/n}{d^3},\qquad
+C_4=\frac{n+V-4+(6(n+V)-3)/n^2}{d^4},\\
+L=\frac{nq^2+2qV+s_2}{d^4}.
+\end{gather*}
+Then
+\begin{equation}\label{eq:floorB}
+\sigma_3(B)\ \ge\ \frac23\,C_3,\qquad \sigma_4(B)\ \ge\ \frac{r^4}{8}-\frac54\,L+\frac32\,C_4 .
+\end{equation}
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+First, $\|BB\T\|_F^2\ge\sum_i\bigl((BB\T)_{ii}\bigr)^2=L_R$, and
+$\|BB\T\|_F^2=\tr(BB\T BB\T)=\|B\T B\|_F^2\ge L_C$. So $\|BB\T\|_F^2\ge(L_R+L_C)/2$ and
+\eqref{eq:sigma4} gives
+\begin{equation}\label{eq:sigma4low}
+\sigma_4(B)\ \ge\ \frac{r^4}{8}-\frac58\,(L_R+L_C)+\frac32\sum_{i,j}b_{ij}^4 .
+\end{equation}
+
+(a) Since $b_{ij}\ge-1/n$, we have $b_{ij}^3\ge-b_{ij}^2/n$, which gives the bound for
+$\sigma_3$ by \eqref{eq:sigma23}. If all lines have sum of squares at most $\mu$, then
+$L_R\le\mu r^2$ and $L_C\le\mu r^2$, and \eqref{eq:sigma4low} gives the bound for $\sigma_4$.
+
+(b) Write $\sum$ for sums over all entries of $X$. By Lemma~\ref{lem:identities},
+$\sum x=-n$ and $\sum x^2=n+V$. Every entry is an integer $x\ge-1$, so
+$x^3-x=(x-1)x(x+1)\ge0$ and $(x^3-x)(x+4/n)\ge0$. Hence $\sum x^3\ge-n$ and
+\[
+\sum x^4+\frac4n\sum x^3=(n+V)-4+\sum(x^3-x)\Bigl(x+\frac4n\Bigr)\ \ge\ n+V-4 .
+\]
+Expanding $b=(x+1/n)/d$,
+\begin{align*}
+d^3\sum b^3&=\sum x^3+\frac3n(n+V)-\frac3n+\frac1n\ \ge\ -n+3+\frac{3V-2}{n},\\
+d^4\sum b^4&=\sum x^4+\frac4n\sum x^3+\frac{6(n+V)}{n^2}-\frac4{n^2}+\frac1{n^2}
+\ \ge\ n+V-4+\frac{6(n+V)-3}{n^2}.
+\end{align*}
+So $\sum b^3\ge C_3$ and $\sum b^4\ge C_4$. By Lemma~\ref{lem:identities}(c), if the row costs
+are $v_i$ then $L_R=\sum_i(q+v_i)^2/d^4=(nq^2+2qV+\sum_iv_i^2)/d^4\le L$, and likewise
+$L_C\le L$. Now \eqref{eq:floorB} follows from \eqref{eq:sigma23} and \eqref{eq:sigma4low}.
+\end{proof}
+
+\section{Polarization and the terms of higher degree}\label{sec:polar}
+
+Let $\cH=\{x\in\R^n:\sum_jx_j=0\}$, with the Euclidean norm. For $2\le k\le n$ let $e_k$ be
+the elementary symmetric polynomial of degree $k$ in $n$ variables, and let
+\[
+\te_k(x^{(1)},\dots,x^{(k)})=\frac{1}{k!}\sum_{(j_1,\dots,j_k)}x^{(1)}_{j_1}\cdots x^{(k)}_{j_k}
+\]
+be its polarization, where the sum runs over the $k$-tuples of distinct indices. So $\te_k$
+is symmetric and multilinear, and $\te_k(x,\dots,x)=e_k(x)$. Put
+\[
+E_{n,k}=\max\bigl\{|e_k(x)|:\ x\in\cH,\ \|x\|=1\bigr\}.
+\]
+
+\subsection*{The norm of the polarization}
+On a real Hilbert space, a symmetric multilinear form and its restriction to the diagonal
+have the same norm. This is a classical theorem of Banach \cite{Ban38}. We include a short
+proof in the finite-dimensional case.
+
+\begin{lemma}\label{lem:banach}
+Let $\Phi$ be a symmetric $k$-linear form on a finite-dimensional real inner product space.
+Then
+\[
+\max_{\|x_1\|=\dots=\|x_k\|=1}|\Phi(x_1,\dots,x_k)|=\max_{\|x\|=1}|\Phi(x,\dots,x)| .
+\]
+In particular $|\te_k(x^{(1)},\dots,x^{(k)})|\le E_{n,k}\prod_t\|x^{(t)}\|$ for all
+$x^{(1)},\dots,x^{(k)}\in\cH$.
+\end{lemma}
+
+\begin{proof}
+Let $M$ be the left side; we may assume $M>0$. The $k$-tuples of unit vectors with
+$|\Phi|=M$ form a nonempty compact set. Among them choose $(x_1,\dots,x_k)$ for which
+$\|s\|^2$ is largest, where $s=x_1+\dots+x_k$. Replacing $x_i$ by $-x_i$ gives another such
+tuple, with sum $s-2x_i$, so $\|s-2x_i\|^2\le\|s\|^2$, that is, $\langle s,x_i\rangle\ge1$
+for every $i$.
+
+Consider two of the vectors, say $x=x_1$ and $y=x_2$. The bilinear form
+$(x',y')\mapsto\Phi(x',y',x_3,\dots,x_k)$ is symmetric, so it equals
+$\langle\Gamma x',y'\rangle$ for a self-adjoint operator $\Gamma$, and $\|\Gamma\|_{\op}\le M$
+by the definition of $M$. Let $\lambda=\langle\Gamma x,y\rangle$, so $|\lambda|=M$. Then
+$M=|\langle\Gamma x,y\rangle|\le\|\Gamma x\|\le M$, so equality holds in the Cauchy--Schwarz
+inequality and $\Gamma x=\lambda y$. In the same way $\Gamma y=\lambda x$. Since
+$\langle s,x+y\rangle\ge2$, we have $x+y\ne0$. Put $z=(x+y)/\|x+y\|$. Then
+$\langle\Gamma z,z\rangle=\lambda$, so $(z,z,x_3,\dots,x_k)$ is again a tuple with
+$|\Phi|=M$. Its sum is $s'=s+c\,(x+y)$ with $c=2/\|x+y\|-1\ge0$, and
+\[
+\|s'\|^2=\|s\|^2+2c\,\langle s,x+y\rangle+c^2\|x+y\|^2\ \ge\ \|s\|^2+4c .
+\]
+By the choice of the tuple, $c=0$. So $\|x+y\|=2$ and $x=y$. Hence all $x_i$ are equal, and
+$M=|\Phi(x_1,\dots,x_1)|$. The reverse inequality is trivial.
+\end{proof}
+
+\subsection*{The value of the constant}
+
+\begin{lemma}\label{lem:twovalues}
+For $2\le k\le n$,
+\begin{equation}\label{eq:Enk}
+E_{n,k}^2=\max_{1\le i\le n/2}\
+\frac{\bigl([z^k]\,(1+(n-i)z)^{i}(1-iz)^{n-i}\bigr)^2}{\bigl(n\,i\,(n-i)\bigr)^{k}},
+\end{equation}
+where $[z^k]$ denotes the coefficient of $z^k$.
+\end{lemma}
+
+\begin{proof}
+For a unit vector $x\in\cH$ the polynomial $\prod_j(t-x_j)=t^n+c_1t^{n-1}+\dots+c_n$ has
+$c_m=(-1)^me_m(x)$; in particular $c_1=0$ and $c_2=e_2(x)=-\frac12$. Conversely, every monic
+polynomial of degree $n$ with only real zeros, $c_1=0$ and $c_2=-\frac12$ arises in this way.
+Let $\mathcal C$ be this family of polynomials; it is compact.
+
+Fix a sign $\epsilon$. Among the members of $\mathcal C$ that maximize $\epsilon c_k$, choose
+one, $p$, for which the sum of the squares of the coefficients is largest. Suppose that $p$
+has at least three distinct zeros. Let $h$ be the product of the factors $t-\xi$ over the
+distinct zeros $\xi$ of $p$, and write $p=gh$; then $\deg g\le n-3$. All zeros of $h$ are real
+and simple, so for small $\eta>0$ the polynomials $h\pm\eta$ also have $\deg h$ real zeros,
+because $h$ changes sign between suitable fixed points. Hence $p_\pm=g(h\pm\eta)=p\pm\eta g$
+are monic of degree $n$ with only real zeros, and they have the same $c_1$ and $c_2$ as $p$
+because $\deg g\le n-3$. So $p_\pm\in\mathcal C$. The coefficient $c_k$ of $p$ is the average
+of those of $p_+$ and $p_-$, so both maximize $\epsilon c_k$. But the sum of the squares of the
+coefficients is strictly convex, so it is larger at $p_+$ or at $p_-$ than at $p$, a
+contradiction.
+
+So $p$ has at most two distinct zeros, and exactly two because $c_1=0$ and $c_2\ne0$. The
+corresponding vector $x$ has $i$ coordinates equal to $\alpha$ and $n-i$ equal to $\alpha'$,
+with $1\le i\le n-1$, and the conditions $\sum x_j=0$, $\sum x_j^2=1$ give
+$(\alpha,\alpha')=\pm(n-i,\,-i)/\sqrt{n\,i\,(n-i)}$. Then
+$\sum_ke_k(x)z^k=(1+\alpha z)^i(1+\alpha'z)^{n-i}$, which gives the value of $e_k(x)^2$ in
+\eqref{eq:Enk}. Exchanging $i$ and $n-i$ replaces $x$ by $-x$, so it suffices to take
+$i\le n/2$.
+\end{proof}
+
+\subsection*{The bound}
+Put
+\[
+f(t)=1+\sum_{h\ge2}\frac{(h-1)\,t^h}{h!}=2+(t-1)e^{t}.
+\]
+
+\begin{proposition}\label{prop:tail}
+Let $B\ne0$ be a real $n\times n$ matrix with all line sums zero, let $r=\|B\|_F$ and
+$W=B/r$, and let $\theta_i$ be the sum of the squares of row $i$ of $W$, so that
+$\sum_i\theta_i=1$. Then for $2\le k\le n$,
+\begin{equation}\label{eq:tail}
+a_k\,|\sigma_k(B)|\ \le\ r^{k}E_{n,k}\,
+\min\Bigl\{\,n^{k/2},\ \ a_k\,k!\,[z^k]\prod_{i=1}^{n}f\bigl(\sqrt{\theta_i}\,z\bigr)\Bigr\}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We have $\sigma_k(B)=r^k\sigma_k(W)$. Let $w_1,\dots,w_n\in\cH$ be the rows of $W$; then
+$\|w_i\|^2=\theta_i$ and $\sum_iw_i=0$. By \eqref{eq:ordered},
+\begin{equation}\label{eq:sigmaW}
+\sigma_k(W)=\sum_{(i_1,\dots,i_k)}\te_k(w_{i_1},\dots,w_{i_k}),
+\end{equation}
+where the sum runs over the $k$-tuples of distinct rows.
+
+\emph{First bound.} By Lemma~\ref{lem:banach} each term is at most
+$E_{n,k}\prod_t\sqrt{\theta_{i_t}}$ in absolute value, so
+$|\sigma_k(W)|\le E_{n,k}\,k!\,e_k(\sqrt{\theta_1},\dots,\sqrt{\theta_n})$. For nonnegative
+$y_1,\dots,y_n$ we have $e_k(y)\le\binom nk(\sum_jy_j/n)^k$, because replacing two coordinates
+by their mean does not decrease $e_k$. As $\sum_i\sqrt{\theta_i}\le\sqrt n$, this gives
+$|\sigma_k(W)|\le E_{n,k}\,n(n-1)\cdots(n-k+1)\,n^{-k/2}=E_{n,k}\,n^{k/2}/a_k$.
+
+\emph{Second bound.} In \eqref{eq:sigmaW} apply Lemma~\ref{lem:distinct}:
+\[
+\sigma_k(W)=\sum_{\pi\in S_k}\sgn(\pi)\sum_{i}\te_k(w_{i_1},\dots,w_{i_k}),
+\]
+where the inner sum is over all $i\in\{1,\dots,n\}^k$ constant on the cycles of $\pi$. If
+$\pi$ has a fixed point $t$, the inner sum vanishes, because $i_t$ is free, $\te_k$ is linear
+in its $t$-th argument and $\sum_iw_i=0$. For the other $\pi$, collect the terms according to
+$i$. A given $i$ occurs for the permutations without fixed points whose cycles lie in the
+classes of equal labels of $i$. If these classes have sizes $h_1,\dots,h_b$, the sum of the
+signs of these permutations is $\omega_{h_1}\cdots\omega_{h_b}$, where $\omega_h$ is the sum
+of the signs of the permutations of $h$ points without fixed points. The exponential
+generating function of the $\omega_h$ is
+$\exp\bigl(\sum_{j\ge2}(-1)^{j-1}z^j/j\bigr)=(1+z)e^{-z}$, so
+$\omega_h=(-1)^{h-1}(h-1)$ for $h\ge1$. Hence, by Lemma~\ref{lem:banach},
+\[
+|\sigma_k(W)|\ \le\ E_{n,k}\sum_{i\in\{1,\dots,n\}^k}\ \prod_{\text{classes}}(h-1)\ \prod_{t=1}^{k}\sqrt{\theta_{i_t}},
+\]
+where the first product is over the classes of equal labels of $i$ and $h$ is the size of
+the class. A labelling $i$ assigns to each row the set of positions that carry its label. A
+row with $h$ positions contributes $(h-1)\theta^{h/2}$ if $h\ge1$ and $1$ if $h=0$. So the sum
+equals $k!\,[z^k]\prod_{i}f(\sqrt{\theta_i}z)$.
+\end{proof}
+
+\begin{corollary}\label{cor:tail}
+In the situation of Proposition~\ref{prop:tail}, suppose that $r\le R$ and that every row of
+$B$ has sum of squares at most $\mu$. Then for $2\le k\le n$,
+\begin{equation}\label{eq:tailS}
+\frac{a_k\,|\sigma_k(B)|}{r^2}\ \le\ E_{n,k}\,
+\min\Bigl\{\,n^{k/2}R^{k-2},\ \ a_k\sum_{b=1}^{\lfloor k/2\rfloor}\frac{S_{k,b}}{a_b}\,
+\mu^{(k-2b)/2}R^{2b-2}\Bigr\},
+\end{equation}
+where the numbers $S_{k,b}$ are defined by $S_{0,0}=1$, $S_{k,0}=0$ for $k\ge1$, and
+\[
+S_{k,b}=\sum_{h=2}^{k}\binom{k-1}{h-1}(h-1)\,S_{k-h,\,b-1}\qquad(b\ge1).
+\]
+\end{corollary}
+
+\begin{proof}
+The first bound follows from \eqref{eq:tail}. For the second, $S_{k,b}$ is the sum of
+$\prod(h-1)$ over the partitions of $\{1,\dots,k\}$ into $b$ classes of sizes $h\ge2$; the
+recursion chooses the class of the element $1$. For a partition with class sizes
+$h_1,\dots,h_b$, the labellings $i$ with these classes contribute
+$\prod(h_l-1)\sum\prod_l\theta_{i_l}^{h_l/2}$ to the sum in the proof of
+Proposition~\ref{prop:tail}, where the inner sum is over $b$-tuples of distinct rows. Since
+$\theta_i\le\mu/r^2$ and $\sum_l(h_l-2)=k-2b$,
+\[
+\sum_{(i_1,\dots,i_b)}\prod_{l}\theta_{i_l}^{h_l/2}\ \le\ \Bigl(\frac{\mu}{r^2}\Bigr)^{(k-2b)/2}
+b!\,e_b(\theta_1,\dots,\theta_n)\ \le\ \Bigl(\frac{\mu}{r^2}\Bigr)^{(k-2b)/2}\frac{1}{a_b},
+\]
+by the inequality for $e_b$ used above and $\sum_i\theta_i=1$. Multiply by $a_kr^{k-2}E_{n,k}$
+and use $r^{2b-2}\le R^{2b-2}$.
+\end{proof}
+
+We also need bounds that are uniform in $n$ and $k$.
+
+\begin{lemma}\label{lem:envelope}
+For $2\le k\le n$,
+\begin{equation}\label{eq:envelope}
+E_{n,k}\le\Bigl(\frac ek\Bigr)^{k/2},\qquad
+\frac{a_k\,|\sigma_k(B)|}{r^{k}}\le3\sqrt k\ b_*^{\,k},\qquad
+b_*=\begin{cases}5/3&\text{if }2k\le n,\\ 12/5&\text{if }2k>n,\end{cases}
+\end{equation}
+for every $B$ as in Proposition~\ref{prop:tail}.
+\end{lemma}
+
+\begin{proof}
+Let $y\in\cH$ be a unit vector and $|z|=t$. By the arithmetic--geometric mean inequality,
+\[
+\prod_j|1+zy_j|^2\le\Bigl(\frac1n\sum_j\bigl(1+2y_j\operatorname{Re}z+t^2y_j^2\bigr)\Bigr)^{n}
+=\Bigl(1+\frac{t^2}{n}\Bigr)^{n}.
+\]
+Since $e_k(y)$ is the coefficient of $z^k$ in $\prod_j(1+zy_j)$, Cauchy's formula gives
+$|e_k(y)|\le t^{-k}(1+t^2/n)^{n/2}$. With $t^2=nk/(n-k)$, and $t\to\infty$ if $k=n$, this is
+\[
+E_{n,k}\le k^{-k/2}e^{\Delta/2},\qquad \Delta=(n-k)\log\frac{n}{n-k}\ \le k\quad(\Delta=0\text{ if }k=n).
+\]
+This proves the first claim.
+
+Next, $f(t)\le e^{t^2}$ for $t\ge0$: both sides are $1$ at $t=0$, and
+$f'(t)=te^{t}\le2te^{t^2}$ because $e^{t-t^2}\le e^{1/4}<2$. The coefficients of $f$ are
+nonnegative, so for every $t>0$
+\[
+[z^k]\prod_if(\sqrt{\theta_i}z)\le t^{-k}\prod_if(\sqrt{\theta_i}t)\le t^{-k}e^{t^2},
+\]
+and $t^2=k/2$ gives the bound $(2e/k)^{k/2}$. Further,
+$\log a_k=\sum_{j=0}^{k-1}-\log(1-j/n)\le\int_0^k-\log(1-x/n)\,dx=k-\Delta$, and
+$\log k!\le\int_1^k\log x\,dx+\frac12\log k$ by concavity of the logarithm, so
+$k!\le e\sqrt k\,(k/e)^k$. By \eqref{eq:tail},
+\[
+\frac{a_k|\sigma_k(B)|}{r^k}\le k^{-k/2}e^{\Delta/2}\cdot e^{k-\Delta}\cdot e\sqrt k\,\Bigl(\frac ke\Bigr)^{k}\cdot\Bigl(\frac{2e}{k}\Bigr)^{k/2}
+=e\sqrt k\ 2^{k/2}e^{(k-\Delta)/2}.
+\]
+If $2k\le n$, then $\Delta\ge k\log2$, because $x\log(1+k/x)$ increases with $x$; the bound
+is then $e\sqrt k\,e^{k/2}$. Otherwise we use $\Delta\ge0$ and get $e\sqrt k\,(2e)^{k/2}$.
+Finally $e<11/4$, so $e<3$, $\sqrt e<5/3$ and $\sqrt{2e}<12/5$.
+\end{proof}
+
+\section{Orders \texorpdfstring{$n\ge200$}{n >= 200}: a three-step contraction}\label{sec:large}
+
+In this section $n\ge200$, so $d\ge199$.
+
+\begin{lemma}\label{lem:tau}
+Let $t_d=\dfrac{1}{2d}+\dfrac{1}{20d^2}$. Then
+\begin{equation}\label{eq:tau}
+\log\tau\le t_d\qquad\text{and}\qquad \tau-1\le\frac{1}{2d}+\frac{1}{2d^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We have $\tau=(D_n/n!)\,(n/d)^n$. Since $D_n/n!=\sum_{j=0}^n(-1)^j/j!$ is a partial sum of the
+alternating series for $e^{-1}$, $D_n/n!\le e^{-1}(1+e/(n+1)!)$, and $e<3$. Also
+$n\log(n/d)=d\,(1+x)\log(1+x)$ with $x=1/d$, and $(1+x)\log(1+x)\le x+x^2/2$. Therefore
+$\log\tau\le-1+3/(n+1)!+1+1/(2d)$, and $(n+1)!\ge60d^2$. This is the first claim. Then
+$\tau-1\le e^{t_d}-1\le t_d/(1-t_d)$, and $t_d/(1-t_d)\le1/(2d)+1/(2d^2)$ is equivalent to
+$8d^2-11d-1\ge0$.
+\end{proof}
+
+\begin{lemma}[A priori bounds]\label{lem:apriori}
+Let $U$ be a competitor. Then every line of $U$ has cost at most $d+\frac1{10}$, every line
+of $B$ has sum of squares at most
+\begin{equation}\label{eq:mu0}
+\frac1d+\frac{11}{10d^2},
+\end{equation}
+and
+\begin{equation}\label{eq:r0}
+r^2\ \le\ \frac1d+\frac{n}{20d}+\frac{n}{200d^2}+\frac{171\,n}{20\,(n-19)(n-20)}\ <\ \frac19 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $x>1$ we have $\log G(x)=(x-1)\log(1-1/x)$ and
+\[
+-(\log G)'(x)=-\log\Bigl(1-\frac1x\Bigr)-\frac1x=\sum_{j\ge2}\frac{1}{j\,x^j}\in\Bigl[0,\ \frac{1}{2x(x-1)}\Bigr].
+\]
+So $G$ is decreasing, and for $2\le i\le19$,
+\[
+\log G(n-i)-\log G(d)\le\frac{i-1}{2(n-i)(n-i-1)}\le\frac{i-1}{2(n-19)(n-20)} .
+\]
+In \eqref{eq:logRk} the term $j=n$ is nonpositive and the term $j=d$ is zero. Hence, by
+Lemma~\ref{lem:tau},
+\[
+\log R_1\le t_d,\qquad \log R_{20}\le t_d+\frac{171}{2(n-19)(n-20)},
+\]
+since $1+2+\dots+18=171$. Now use \eqref{eq:budget} and $\beta\ge1/(2d^2)$. With $k=1$, a
+line of cost $v$ satisfies $v\le2d^2t_d=d+\frac1{10}$, and by Lemma~\ref{lem:identities}(c)
+its sum of squares in $B$ is at most $(1+d+\frac1{10})/d^2$. With $k=20$, the $20$ rows of
+largest cost carry at least $20V/n$, so $V\le\frac{n}{20}\cdot2d^2\log R_{20}$, and
+$r^2=1/d+V/d^2$ gives the first inequality in \eqref{eq:r0}. Its right side decreases with
+$n$, and for $n=200$ it equals $1545199/14335562<1/9$.
+\end{proof}
+
+For $R>0$ and $c\ge2$ with $bR\,(1+1/(2c))<1$ put
+\[
+F(b,c,R)=\frac{3\sqrt c\ b^{c}R^{c-2}}{1-bR\,(1+1/(2c))} ,
+\]
+and for $R,m>0$ with $\frac{12}{5}R\,(1+\frac1{200})<1$ let
+\[
+\cL(n,R,m)=\frac{2a_3}{3n}+\frac54\,a_4m^2
++\sum_{k=5}^{12}a_k\Bigl(\frac{11}{4k}\Bigr)^{k/2}\sum_{b=1}^{\lfloor k/2\rfloor}S_{k,b}\,m^{k-2b}R^{2b-2}
++F\bigl(\tfrac53,13,R\bigr)+F\bigl(\tfrac{12}5,100,R\bigr).
+\]
+
+\begin{lemma}[Loss]\label{lem:loss}
+Suppose that $r\le R$ and that every line of $B$ has sum of squares at most $m^2$. Then
+\[
+\frac{\per A}{\delta_n}-1\ \ge\ r^2\Bigl(\frac{a_2}{2}-\cL(n,R,m)\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:expansion} and \eqref{eq:sigma23}, $\per A/\delta_n-1=a_2r^2/2+\sum_{k\ge3}H_k$.
+By \eqref{eq:floorA} with $\mu=m^2$, $H_3\ge-2a_3r^2/(3n)$ and $H_4\ge-\frac54a_4m^2r^2$. For
+$5\le k\le12$ we use the second bound of \eqref{eq:tailS}, with $1/a_b\le1$ and
+$E_{n,k}\le(e/k)^{k/2}\le(11/(4k))^{k/2}$. For $k\ge13$ we use \eqref{eq:envelope}:
+$|H_k|/r^2\le3\sqrt k\,b_*^kR^{k-2}$. The indices with $2k>n$ satisfy $k>100$. So the sum over
+$k\ge13$ is at most
+$\sum_{k\ge13}3\sqrt k\,(5/3)^kR^{k-2}+\sum_{k\ge100}3\sqrt k\,(12/5)^kR^{k-2}$. In a sum
+$\sum_{k\ge c}3\sqrt k\,b^kR^{k-2}$ the ratio of consecutive terms is at most
+$bR\,(1+1/(2c))$, so the sum is at most $F(b,c,R)$.
+\end{proof}
+
+\begin{lemma}\label{lem:table}
+For every $n\ge200$,
+\begin{align*}
+\cL\bigl(n,\tfrac13,\tfrac1{14}\bigr)&<\tfrac14,\\
+d\,\cL\Bigl(n,\tfrac17\sqrt{\tfrac{199}{d}},\tfrac1{14}\sqrt{\tfrac{199}{d}}\Bigr)&<4,\\
+d\,\cL\Bigl(n,\tfrac3{40}\sqrt{\tfrac{199}{d}},\tfrac1{66}\sqrt{\tfrac{199}{d}}\Bigr)&<\tfrac9{10}.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+For $n=200$ the five terms of $\cL$, multiplied by the indicated factor and rounded up, are
+given in Table~\ref{tab:stages}.
+\begin{table}[ht]
+\centering
+\begin{tabular}{ccccccccc}
+\toprule
+$R$ & $m$ & factor & cubic & quartic & degrees $5$--$12$ & $F(\frac53,13,R)$ & $F(\frac{12}5,100,R)$ & total\\
+\midrule
+$1/3$ & $1/14$ & $1$ & $0.00339$ & $0.00658$ & $0.07758$ & $0.11051$ & $0.00001$ & $0.19807$\\
+$1/7$ & $1/14$ & $199$ & $0.67341$ & $1.30802$ & $1.84437$ & $0.00111$ & $0.00001$ & $3.82692$\\
+$3/40$ & $1/66$ & $199$ & $0.67341$ & $0.05886$ & $0.09378$ & $0.00001$ & $0.00001$ & $0.82607$\\
+\bottomrule
+\end{tabular}
+\caption{Upper bounds for the terms of $\cL(200,R,m)$, times the factor.}\label{tab:stages}
+\end{table}
+These are finite sums of explicit numbers. For a reproducible evaluation, every square root
+$\sqrt x$ is replaced by the upper bound $(1+\lfloor\sqrt{10^{28}x}\rfloor)/10^{14}$, with
+$x=(11/(4k))^k$ for the powers, the rest is computed with exact rationals, and each term is
+rounded up to five decimals.
+
+It remains to pass from $200$ to $n\ge200$. The numbers $a_k$ decrease with $n$. In the first
+line $R$ and $m$ do not depend on $n$, so every term is at most its value at $n=200$. In the
+other two lines write $R=R_0\sqrt{199/d}$ and $m=m_0\sqrt{199/d}$. Then
+$d\cdot2a_3/(3n)=\frac23\,n/(n-2)$ decreases with $n$, and $d\,m^2=199\,m_0^2$. Each term of
+degree $k\ge5$ contains $m^{k-2b}R^{2b-2}$, of total degree $k-2\ge2$ in $(R,m)$, so after
+multiplication by $d$ it is at most $199$ times its value at $n=200$. The same holds for the
+two functions $F$, whose numerators contain $R^{c-2}$ with $c\ge13$ and whose denominators
+increase when $R$ decreases.
+\end{proof}
+
+\begin{proposition}\label{prop:large}
+Let $n\ge200$. Then there is no competitor.
+\end{proposition}
+
+\begin{proof}
+Let $U$ be a competitor. Then $\per A/\delta_n\le\tau$, so Lemma~\ref{lem:loss} gives
+\begin{equation}\label{eq:squeeze}
+r^2\Bigl(\frac{a_2}{2}-\cL(n,R,m)\Bigr)\ \le\ \tau-1\ \le\ \frac{1}{2d}+\frac{1}{2d^2}
+\end{equation}
+whenever $r\le R$ and every line of $B$ has sum of squares at most $m^2$. Recall that
+$a_2=1+1/d$ and $r^2=(1+V/d)/d$.
+
+\emph{Step 1.} By Lemma~\ref{lem:apriori}, $r\le\frac13$, and every line of $B$ has sum of
+squares at most $(1+\frac{11}{1990})/d<\frac{199}{196\,d}\le\frac1{196}$. By
+Lemma~\ref{lem:table}, $\cL<\frac14$, and \eqref{eq:squeeze} gives
+$r^2\le4(\tau-1)\le4/d$.
+
+\emph{Step 2.} Since $4<199/49$, we now have $r\le\frac17\sqrt{199/d}$, and the lines of $B$
+have sums of squares at most $\frac{199}{196\,d}$, as in Step~1. By Lemma~\ref{lem:table},
+$\cL<4/d$, and \eqref{eq:squeeze} becomes
+\[
+\Bigl(\frac12-\frac{7}{2d}\Bigr)\Bigl(1+\frac Vd\Bigr)\le\frac12+\frac1{2d},
+\qquad\text{that is,}\qquad V\le\frac{8d}{d-7}\le\frac{199}{24}.
+\]
+As $V$ is even, $V\le8$.
+
+\emph{Step 3.} Now $d\,r^2\le1+\frac8{199}<199\,(\frac3{40})^2$, so $r\le\frac3{40}\sqrt{199/d}$.
+Every line has cost at most $8$, so its sum of squares in $B$ is at most $(q+8)/d^2<9/d^2$,
+and $9/199<199/66^2$. By Lemma~\ref{lem:table}, $\cL<9/(10d)$, and \eqref{eq:squeeze} becomes
+\[
+\Bigl(\frac12-\frac{2}{5d}\Bigr)\Bigl(1+\frac Vd\Bigr)\le\frac12+\frac1{2d},
+\qquad\text{that is,}\qquad V\le\frac{9/10}{1/2-2/(5d)}\le\frac{1791}{991}<2 .
+\]
+This contradicts $V\ge2$.
+\end{proof}
+
+\section{A second bound for the terms of high degree}\label{sec:split}
+
+The bound of this section is used only for eight cells of the computation in
+Section~\ref{sec:finite}. Let $B\ne0$ be a real $n\times n$ matrix with all line sums zero,
+$r=\|B\|_F$ and $W=B/r$. Let $0<h\le1$ be a number with $\|W\|_{\op}^2\le h$. Put
+$N=\lfloor1/h\rfloor$, $\rho=1-Nh$, and
+\[
+H^*_j=[z^j]\,(1-hz)^{-N}(1-\rho z)^{-1}\qquad(j\ge0).
+\]
+For integers $0\le t\le a\le n$ put
+\[
+g_{a,t}=\sum_{\ell=t}^{a}(a-\ell)!\,\Bigl(-\frac1n\Bigr)^{a-\ell}\binom{a-t}{\ell-t}\binom{n-\ell-t}{a-\ell},
+\]
+and for $1\le i\le j$ with $i+j=k\le n$ put
+\[
+L_{ij}=\frac{a_k}{\binom ki}\ \max_{0\le t\le i}\ g_{i,t}\,g_{j,t}\binom{n-i-t}{j-t}\binom{n-j-t}{i-t}.
+\]
+
+\begin{proposition}\label{prop:split}
+With these notations, $a_k\,|\sigma_k(B)|\le r^{k}L_{ij}\sqrt{H^*_i\,H^*_j}$.
+\end{proposition}
+
+The proof uses the decomposition of the functions on the $a$-subsets of
+$\{1,\dots,n\}$ into harmonic components. We recall it with proofs. For $0\le a\le n$ let
+$\cV_a$ be the space of real functions on the $a$-subsets, with the standard inner product.
+Define $U_+\colon\cV_a\to\cV_{a+1}$ and its transpose $D_-\colon\cV_{a+1}\to\cV_a$ by
+\[
+(U_+\psi)(S')=\sum_{S\subset S',\ |S|=a}\psi(S),\qquad (D_-\psi)(S)=\sum_{S'\supset S,\ |S'|=a+1}\psi(S').
+\]
+For $0\le t\le n/2$ let $\cK_t$ be the kernel of $D_-$ on $\cV_t$ (and $\cK_0=\cV_0$). For
+$\psi\in\cK_t$ and $a\ge t$ define $\psi_a\in\cV_a$ by
+$\psi_a(S)=\sum_{Z\subseteq S,\ |Z|=t}\psi(Z)$.
+
+\begin{lemma}\label{lem:johnson}
+\begin{itemize}
+\item[(a)] On $\cV_a$, $D_-U_+-U_+D_-=(n-2a)I$. For $t\le n/2$ the dimension of $\cK_t$ is
+$\binom nt-\binom n{t-1}$.
+\item[(b)] For $\psi\in\cK_t$ and $t\le a<n-t$: $U_+\psi_a=(a+1-t)\,\psi_{a+1}$ and
+$D_-\psi_{a+1}=(n-a-t)\,\psi_a$. Also $D_-\psi_t=0$.
+\item[(c)] For $t\le a\le n-t$ the map $\psi\mapsto\psi_a$ is injective on $\cK_t$. Let
+$\cV_{a,t}$ be its image. Then $\cV_a$ is the orthogonal direct sum of the spaces $\cV_{a,t}$
+with $0\le t\le\min(a,n-a)$.
+\item[(d)] Let $\psi\in\cK_t$, let $t\le j\le n-t$, and let $S$ be an $i$-subset. Then
+\[
+\sum_{|S'|=j,\ S'\cap S=\emptyset}\psi_j(S')=(-1)^t\binom{n-i-t}{j-t}\,\psi_i(S),
+\]
+where $\psi_i=0$ if $i<t$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) Both $D_-U_+\psi(S)$ and $U_+D_-\psi(S)$ contain the sum of $\psi(S\setminus\{y\}\cup\{x\})$
+over $y\in S$, $x\notin S$; in addition the first contains $(n-a)\psi(S)$ and the second
+$a\,\psi(S)$. Hence $\|U_+\psi\|^2=\|D_-\psi\|^2+(n-2a)\|\psi\|^2$, so $U_+$ is injective on
+$\cV_a$ for $a<n/2$, and $D_-\colon\cV_t\to\cV_{t-1}$ is surjective for $t\le n/2$.
+
+(b) A $t$-subset $Z$ of an $(a+1)$-set $S'$ lies in $a+1-t$ of the $a$-subsets of $S'$; this
+gives the first formula. For the second,
+\[
+(D_-\psi_{a+1})(S)=\sum_{x\notin S}\psi_{a+1}(S\cup\{x\})=(n-a)\,\psi_a(S)+\sum_{Z'\subseteq S,\ |Z'|=t-1}\ \sum_{x\notin S}\psi(Z'\cup\{x\}).
+\]
+Since $D_-\psi=0$, the inner sum equals $-\sum_{x\in S\setminus Z'}\psi(Z'\cup\{x\})$, and
+every $t$-subset $Z$ of $S$ arises from $t$ pairs $(Z',x)$. So the double sum is
+$-t\,\psi_a(S)$.
+
+(c) By (b), $\|\psi_{a+1}\|^2=\langle U_+\psi_a,\psi_{a+1}\rangle/(a+1-t)
+=\frac{n-a-t}{a+1-t}\|\psi_a\|^2$, so $\psi_a\ne0$ for $\psi\ne0$ and $t\le a\le n-t$. Let
+$\psi\in\cK_t$ and $\psi'\in\cK_{t'}$ with $t<t'\le a$. By (b), $\psi'_a$ is a multiple of
+$U_+^{a-t'}\psi'$, and $D_-^{a-t'}\psi_a$ is a multiple of $\psi_{t'}$, which is a multiple of
+$U_+\psi_{t'-1}$. So $\langle\psi_a,\psi'_a\rangle$ is a multiple of
+$\langle\psi_{t'-1},D_-\psi'\rangle=0$. Finally the dimensions add up:
+$\sum_{t=0}^{\min(a,n-a)}\bigl(\binom nt-\binom n{t-1}\bigr)=\binom na$.
+
+(d) A $t$-set $Z$ disjoint from $S$ lies in $\binom{n-i-t}{j-t}$ of the $j$-sets disjoint from
+$S$. So the left side is $\binom{n-i-t}{j-t}\sum_{Z\cap S=\emptyset}\psi(Z)$. By
+inclusion--exclusion,
+$\sum_{Z\cap S=\emptyset}\psi(Z)=\sum_{Y\subseteq S}(-1)^{|Y|}\sum_{Z\supseteq Y}\psi(Z)$.
+For $|Y|<t$ the inner sum is a multiple of $(D_-^{\,t-|Y|}\psi)(Y)=0$, and for $|Y|=t$ it is
+$\psi(Y)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:split}]
+We work in the tensor powers of $\R^n$ with their standard inner products. Let
+$e_1,\dots,e_n$ be the standard basis.
+
+\emph{Step 1: a quadratic form.} Let
+\[
+w=\sqrt{\frac{a_k}{k!}}\ \sum_{(u_1,\dots,u_k)}Qe_{u_1}\otimes\dots\otimes Qe_{u_k},
+\]
+where the sum is over the $k$-tuples of distinct indices. Then $w$ is a symmetric tensor.
+Since $QWQ=W$, \eqref{eq:ordered} gives
+$\langle w,W^{\otimes k}w\rangle=a_k\sigma_k(W)=a_k\sigma_k(B)/r^k$.
+
+\emph{Step 2: splitting.} Identify $(\R^n)^{\otimes k}$ with
+$(\R^n)^{\otimes i}\otimes(\R^n)^{\otimes j}$ and regard $w$ as a linear map
+$\cM\colon(\R^n)^{\otimes j}\to(\R^n)^{\otimes i}$. Then
+$\langle w,W^{\otimes k}w\rangle=\langle\cM,\,W^{\otimes i}\cM\,(W^{\otimes j})\T\rangle$, the
+inner product of matrices. Let $W_a$ be the restriction of $W^{\otimes a}$ to the symmetric
+tensors of degree $a$, extended by zero on the orthogonal complement. As $w$ is symmetric,
+$\cM$ maps into the symmetric tensors and vanishes on the complement of the symmetric
+tensors, so we may replace $W^{\otimes i}$ and $W^{\otimes j}$ by $W_i$ and $W_j$. By the
+Cauchy--Schwarz inequality,
+\[
+|\langle\cM,W_i\cM W_j\T\rangle|=|\langle W_i\T\cM,\cM W_j\T\rangle|
+\le\|\cM\|_{\op}^2\,\|W_i\|_F\,\|W_j\|_F .
+\]
+
+\emph{Step 3: the factors $\|W_a\|_F$.} Let $\lambda_1,\dots,\lambda_n$ be the eigenvalues
+of $W\T W$. Then $\|W_a\|_F^2$ is the trace of the $a$-th symmetric power of $W\T W$, which is
+$[z^a]\prod_l(1-\lambda_lz)^{-1}$. We have $\sum_l\lambda_l=1$ and $0\le\lambda_l\le h$. For
+every $m\ge1$ the convex function $\sum_l\lambda_l^m$ attains its maximum over this polytope
+at a vertex, and the vertices have $N$ coordinates equal to $h$, one equal to $\rho$ and the
+others zero. So $\sum_l\lambda_l^m\le Nh^m+\rho^m$. The series
+$\log\prod_l(1-\lambda_lz)^{-1}=\sum_{m\ge1}(\sum_l\lambda_l^m)\,z^m/m$ is therefore
+dominated coefficientwise by the logarithm of $(1-hz)^{-N}(1-\rho z)^{-1}$, and so are the
+exponentials. Hence $\|W_a\|_F^2\le H^*_a$.
+
+\emph{Step 4: the norm of $\cM$.} For an $a$-subset $S$ let $y_S$ be $(a!)^{-1/2}$ times the
+sum of $Qe_{u_1}\otimes\dots\otimes Qe_{u_a}$ over the orderings $(u_1,\dots,u_a)$ of $S$, and
+let $Y_a$ be the linear map from $\cV_a$ to the tensors of degree $a$ that sends the
+indicator of $S$ to $y_S$. Splitting a $k$-tuple of distinct indices into its first $i$ and
+its last $j$ entries gives
+\[
+\cM=\sqrt{\frac{a_k}{\binom ki}}\ Y_i\,D\,Y_j\T,
+\]
+where $D\colon\cV_j\to\cV_i$ is the disjointness matrix: $D_{S,S'}=1$ if
+$S\cap S'=\emptyset$ and $0$ otherwise. The Gram matrix $\Gamma_a=Y_a\T Y_a$ has the entries
+\[
+\langle y_S,y_{S'}\rangle=\per Q[S,S']=\sum_{\ell}\binom{|S\cap S'|}{\ell}(a-\ell)!\Bigl(-\frac1n\Bigr)^{a-\ell},
+\]
+where $Q[S,S']$ is the submatrix with rows $S$ and columns $S'$; the last expression is
+obtained by choosing $\ell$ diagonal entries of $Q=I-J/n$. The matrix with entries
+$\binom{|S\cap S'|}{\ell}$ equals $U_+^{a-\ell}D_-^{a-\ell}/((a-\ell)!)^2$. By
+Lemma~\ref{lem:johnson}(b) it acts on $\cV_{a,t}$ as multiplication by
+$\binom{a-t}{\ell-t}\binom{n-\ell-t}{a-\ell}$ if $\ell\ge t$ and by $0$ if $\ell<t$. So
+$\Gamma_a$ acts on $\cV_{a,t}$ as multiplication by $g_{a,t}$. By
+Lemma~\ref{lem:johnson}(d), $D$ maps $\psi_j$ to $(-1)^t\binom{n-i-t}{j-t}\psi_i$ and $D\T$
+maps $\psi_i$ to $(-1)^t\binom{n-j-t}{i-t}\psi_j$.
+
+The nonzero eigenvalues of $\cM\cM\T=\frac{a_k}{\binom ki}Y_iD\Gamma_jD\T Y_i\T$ are those of
+$\frac{a_k}{\binom ki}D\Gamma_jD\T\Gamma_i$. By the above and Lemma~\ref{lem:johnson}(c), this
+operator acts on each $\cV_{i,t}$, $0\le t\le i$, as multiplication by
+$\frac{a_k}{\binom ki}g_{i,t}g_{j,t}\binom{n-i-t}{j-t}\binom{n-j-t}{i-t}$. Hence
+$\|\cM\|_{\op}^2=L_{ij}$, and the proposition follows from Steps 1 to 3.
+\end{proof}
+
+To apply Proposition~\ref{prop:split} we need a bound for $\|W\|_{\op}$. The next lemma gives
+one from the costs alone.
+
+\begin{lemma}[Spectral bound]\label{lem:opcap}
+Let $B$ be the matrix of Section~\ref{sec:notation}. Let $\cP$ be a set of nonincreasing
+$n$-tuples that contains the list of the row costs of $U$ and the list of its column costs,
+each in nonincreasing order, and let $M_0$ be the largest first entry of an element of
+$\cP$. Assume $M_0\le6$, and put
+\begin{equation}\label{eq:opcap}
+O=\max_{p\in\cP,\ 0\le b\le\lfloor M_0/6\rfloor}\ \Bigl(\ \sum_{l=1}^{M_0+1-3b}(1+p_l)+b\,(M_0+1)\Bigr).
+\end{equation}
+Then $\|W\|_{\op}^2\le O/(d+V)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:identities}, $B=QXQ/d$ and $r^2=(d+V)/d^2$, so
+$\|W\|_{\op}^2\le\|X\|_{\op}^2/(d+V)$. Let $|X|$ be the matrix of absolute values. Then
+$\|X\|_{\op}^2$ is at most the largest row sum of $|X|\,|X|\T$. A line of $X$ of cost $v$ has
+sum of squares $1+v$, so the sum of its absolute values is at most $1+v$, because the
+entries are integers. Since $v\le6$, the absolute values in the line are $0$ or $1$, except
+possibly for one entry $2$; this happens only if $v=6$. Fix a row, of cost $v\le M_0$, and
+let $b\in\{0,1\}$ be the number of its entries of absolute value $2$. It has $1+v-3b$ nonzero
+entries. The corresponding row sum of $|X|\,|X|\T$ is the sum, over the columns $j$, of
+$|x_{ij}|$ times the sum of the absolute values in column $j$. This is at most the sum of
+$1+c_j$ over the $1+v-3b$ columns that meet the row in a nonzero entry, plus $b\,(1+M_0)$,
+where $c_j$ is the cost of column $j$. This is at most the expression in \eqref{eq:opcap},
+taken for the list $p$ of the column costs.
+\end{proof}
+
+\section{Orders 12 to 199}\label{sec:finite}
+
+In this section $12\le n\le199$. We describe a finite computation in exact arithmetic which
+shows that there is no competitor. The computation does not enumerate matrices. It works
+with \emph{cells}, which are sets of possible values of the costs.
+
+\subsection*{Caps}
+The numbers $\tau$ and $R_k$ are rational. For $1\le k\le\min(20,n-1)$ let $z_k$ be the
+largest even integer $s\ge0$ such that
+\begin{equation}\label{eq:caprule}
+1+\beta s+\frac{(\beta s)^2}{2}+\frac{(\beta s)^3}{6}\ \le\ R_k .
+\end{equation}
+For every $n$ in the range the computation confirms that $\tau>1$ and $R_k\ge1$. Let $U$ be
+a competitor. By \eqref{eq:budget} and the exponential series, the $k$ largest row costs sum
+to at most $z_k$, and so do the $k$ largest column costs. By Corollary~\ref{cor:caps},
+\[
+2\le V\le V_{\max}=\min_k\Bigl(z_k+2(n-k)\Bigl\lfloor\frac{z_k}{2k}\Bigr\rfloor\Bigr).
+\]
+
+\subsection*{The comparison}
+By \eqref{eq:expansion} and \eqref{eq:sigma23},
+\begin{equation}\label{eq:compare}
+\frac{1}{r^2}\Bigl(\frac{\per A}{\delta_n}-\tau\Bigr)\ \ge\
+\underbrace{\frac{a_2}{2}+\frac{1-\tau+H_3+H_4}{r^2}}_{\text{surplus}}\ -\
+\underbrace{\sum_{k=5}^{n}\frac{|H_k|}{r^2}}_{\text{tail}} .
+\end{equation}
+For each cell we compute a lower bound for the surplus and an upper bound for the tail that
+hold for every competitor in the cell. If the first exceeds the second, the cell contains no
+competitor.
+
+\subsection*{Orders 12 to 19}
+Here $\min(20,n-1)=n-1$. A \emph{profile} is a nonincreasing $n$-tuple $p$ of even
+nonnegative integers, with positive sum, such that $p_1+\dots+p_k\le z_k$ for
+$1\le k\le n-1$. The list of the row costs of a competitor, in nonincreasing order, is a
+profile, and so is the list of its column costs. All profiles are enumerated and grouped by
+their sum $V$. A cell is the set $\cP$ of the profiles with a given sum. The row profile and
+the column profile of a competitor with total cost $V$ both lie in $\cP$, but they need not
+be equal.
+
+For a cell, $r^2=(d+V)/d^2$ is known. The surplus is bounded below by \eqref{eq:floorB},
+with $s_2=\max_{p\in\cP}\sum_lp_l^2$. For the tail we use \eqref{eq:tail}, where the numbers
+$\theta_l$ are $(q+p_l)/(d+V)$ for the row profile $p$; the coefficient
+$k!\,[z^k]\prod_lf(\sqrt{\theta_l}z)$ is replaced by its maximum over $p\in\cP$, separately
+for each $k$.
+
+With these bounds the comparison succeeds for all cells except the eight cells
+\begin{equation}\label{eq:eight}
+(n,V)=(12,22),\ (12,24),\ (12,26),\ (13,28),\ (13,30),\ (17,64),\ (17,66),\ (17,68).
+\end{equation}
+For these cells the bound for $|H_k|$ is replaced by the smaller of \eqref{eq:tail} and the
+bound of Proposition~\ref{prop:split} with $i=\lfloor k/2\rfloor$ and $j=k-i$. In these
+cells every profile has $p_1\le6$, and the number $O$ of Lemma~\ref{lem:opcap} is $17$ for
+$n=12$ and $25$ for $n=13$ and $n=17$. So Lemma~\ref{lem:opcap} allows $h=\frac34$ for
+$n=12,13$ and $h=\frac13$ for $n=17$.
+
+\subsection*{Orders 20 to 199}
+Here a cell is an interval $V_-\le V\le V_+$ of even integers. Put
+\begin{gather*}
+x=\frac{d+V_-}{d^2},\qquad R^2=\frac{d+V_+}{d^2},\\
+M=\min\Bigl(V_+,\ \min_k\,2\Bigl\lfloor\frac{d\,z_k-(k-1)V_-}{2(n-k)}\Bigr\rfloor\Bigr),\qquad
+\mu=\frac{q+M}{d^2}.
+\end{gather*}
+Then $x\le r^2\le R^2$ for every competitor in the cell. Moreover every line has cost at
+most $M$. Indeed, let $v$ be the largest row cost. The other $d$ rows have total cost
+$V-v\ge V_--v$, so the $k-1$ largest of them carry at least $(k-1)(V_--v)/d$. Hence
+$v+(k-1)(V_--v)/d\le z_k$, that is, $v\le(d\,z_k-(k-1)V_-)/(n-k)$, and $v$ is even. So every
+line of $B$ has sum of squares at most $\mu$. By \eqref{eq:floorA} and $\tau>1$, the surplus
+is at least
+\[
+\frac{a_2}{2}-\frac{\tau-1}{x}-\frac{2a_3}{3n}+a_4\Bigl(\frac x8-\frac{5\mu}{4}\Bigr),
+\]
+and the tail is bounded by \eqref{eq:tailS} for each $k$ from $5$ to $n$. The computation
+starts with the cell $[2,V_{\max}]$. A cell $[V_-,V_+]$ for which the comparison does not
+succeed is replaced by the two cells $[V_-,V']$ and $[V'+2,V_+]$ with
+$V'=2\lfloor(V_-+V_+)/4\rfloor$. The comparison never failed on a cell with $V_-=V_+$.
+
+\subsection*{Arithmetic}
+All quantities are rational numbers and are computed exactly, with the following
+exceptions. A \emph{tick} is $10^{-12}$. A square root $\sqrt y$ of a rational number is
+replaced by the upper bound $(1+\lfloor\sqrt{10^{24}y}\rfloor)/10^{12}$, computed with the
+integer square root.
+\begin{itemize}
+\item In \eqref{eq:tail} each $\sqrt{\theta_l}$ is rounded up in this way. The coefficients
+$c_k=k!\,[z^k]\prod_lf(\sqrt{\theta_l}z)$ are computed by starting from $c_0=1$, $c_k=0$ for
+$k>0$, and replacing, for each row with rounded value $t$, $c_k$ by
+$c_k+\sum_{h=2}^{k}\binom kh(h-1)\,t^h\,c_{k-h}$.
+\item For each degree $k$ the square of the upper bound for $|H_k|/r^2$ is computed exactly
+and its root is rounded up. The numbers $E_{n,k}^2$ are computed from \eqref{eq:Enk}: the
+coefficients $u_k=[z^k](1+(n-i)z)^i(1-iz)^{n-i}$ satisfy $u_0=1$, $u_1=0$ and
+$k\,u_k=-(k-1)(n-2i)\,u_{k-1}-(n+2-k)\,i\,(n-i)\,u_{k-2}$. In \eqref{eq:tailS} all terms of
+the sum over $b$ contain the same radical: with $\phi=\lfloor k/2\rfloor$, $g=nM+d$ and
+$y=d+V_+$,
+\[
+\sum_{b=1}^{\phi}\frac{S_{k,b}}{a_b}\,\mu^{(k-2b)/2}R^{2b-2}
+=\frac{(g/n)^{(k-2\phi)/2}}{d^{\,k-2}\,n^{2\phi-1}}\ \sum_{b=1}^{\phi}S_{k,b}\,\frac{n!}{(n-b)!}\,n^{\phi-b}g^{\phi-b}(ny)^{b-1}.
+\]
+\item The lower bound for the surplus is rounded down to an integer number of ticks, and the
+sum of the rounded bounds for the degrees $k=5,\dots,n$ is subtracted. The comparison
+succeeds if the difference, the \emph{margin}, is positive.
+\end{itemize}
+
+\subsection*{Results}
+
+\begin{proposition}\label{prop:certificate}
+Let $12\le n\le199$. Then there is no competitor.
+\end{proposition}
+
+\begin{proof}
+The computation described above succeeds for every $n$. It uses $1{,}279$ cells, which
+cover all $138{,}500$ pairs $(n,V)$ with $V$ even and $2\le V\le V_{\max}$.
+Table~\ref{tab:results} gives the number of cells and the smallest margin in four ranges of
+$n$. The smallest margin overall is $202{,}671{,}549$ ticks, for $n=27$ and the cell
+$2\le V\le8$; there the surplus is at least $14{,}334{,}179{,}630$ ticks and the tail at most
+$14{,}131{,}508{,}081$ ticks.
+\begin{table}[ht]
+\centering
+\begin{tabular}{crrrc}
+\toprule
+orders & cells & pairs $(n,V)$ & smallest margin (ticks) & attained at $(n,V_-,V_+)$\\
+\midrule
+$12$--$19$ & $191$ & $191$ & $2{,}810{,}728{,}345$ & $(17,62,62)$\\
+$20$--$49$ & $188$ & $3{,}213$ & $202{,}671{,}549$ & $(27,2,8)$\\
+$50$--$99$ & $300$ & $19{,}183$ & $2{,}926{,}577{,}969$ & $(96,2,38)$\\
+$100$--$199$ & $600$ & $115{,}913$ & $548{,}142{,}880$ & $(185,2,106)$\\
+\bottomrule
+\end{tabular}
+\caption{The computation for $12\le n\le199$.}\label{tab:results}
+\end{table}
+
+For $n=12,\dots,19$ the values of $V_{\max}$ are $26,30,32,36,40,68,72,78$, and the numbers
+of profiles are $28,52,59,102,126,285,330,563$, in total $1{,}545$. Table~\ref{tab:eight}
+gives the margins of the eight cells \eqref{eq:eight}, without and with the bound of
+Proposition~\ref{prop:split}.
+\begin{table}[ht]
+\centering
+\begin{tabular}{crr}
+\toprule
+$(n,V)$ & margin with \eqref{eq:tail} only & margin with \eqref{eq:tail} and Proposition~\ref{prop:split}\\
+\midrule
+$(12,22)$ & $-8{,}705{,}751{,}662$ & $96{,}971{,}947{,}520$\\
+$(12,24)$ & $-58{,}567{,}261{,}564$ & $69{,}990{,}388{,}661$\\
+$(12,26)$ & $-116{,}346{,}456{,}345$ & $38{,}249{,}618{,}259$\\
+$(13,28)$ & $-7{,}628{,}087{,}767$ & $109{,}693{,}826{,}174$\\
+$(13,30)$ & $-53{,}706{,}653{,}776$ & $85{,}650{,}722{,}657$\\
+$(17,64)$ & $-33{,}865{,}425{,}558$ & $179{,}344{,}335{,}521$\\
+$(17,66)$ & $-69{,}363{,}039{,}333$ & $168{,}697{,}010{,}360$\\
+$(17,68)$ & $-112{,}416{,}439{,}517$ & $155{,}105{,}496{,}265$\\
+\bottomrule
+\end{tabular}
+\caption{The eight cells \eqref{eq:eight}; margins in ticks.}\label{tab:eight}
+\end{table}
+By \eqref{eq:compare}, a positive margin gives $\per A>\tau\delta_n=T$ for every matrix in
+the cell with the properties of a competitor that were used, so the cell contains no
+competitor. The cells cover all possible values of $V$.
+\end{proof}
+
+A margin is a margin of the inequalities used, under the assumption that a competitor
+exists. It is not an estimate of the difference between $\per U$ and $D_n$.
+
+\section{Orders up to 8}\label{sec:small}
+
+Let $3\le n\le8$. The comparison of the previous sections is too weak for these orders, but
+the budget of Section~\ref{sec:budget} is strong. For $1\le k\le n-1$ let $z_k$ be the
+largest even integer $s\ge0$ with $e^{\beta s}\le R_k$. These comparisons were decided in
+exact rational arithmetic. By \eqref{eq:budget}, for a competitor the $k$ largest row costs
+sum to at most $z_k$, and so do the $k$ largest column costs. The caps and the resulting
+bound $V_{\max}$ of Corollary~\ref{cor:caps} are as follows.
+\begin{center}
+\begin{tabular}{cclc}
+\toprule
+$n$ & $D_n$ & $z_1,z_2,\dots,z_{n-1}$ & $V_{\max}$\\
+\midrule
+$3$ & $2$ & $0,\,0$ & $0$\\
+$4$ & $9$ & $0,\,0,\,2$ & $0$\\
+$5$ & $44$ & $2,\,2,\,2,\,6$ & $2$\\
+$6$ & $265$ & $2,\,2,\,4,\,6,\,16$ & $2$\\
+$7$ & $1854$ & $4,\,4,\,4,\,8,\,14,\,28$ & $4$\\
+$8$ & $14833$ & $4,\,4,\,6,\,8,\,14,\,24,\,46$ & $16$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:smallstructure}
+Let $3\le n\le8$ and let $U$ be a competitor. Then $n\ge5$, every entry of $U$ is at most
+$2$, and one of the following holds.
+\begin{itemize}
+\item[(a)] Every row and every column of $U$ contains at most one entry $2$.
+\item[(b)] $U$ or $U\T$ has exactly two entries $2$, and they lie in one row.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+For $n=3$ and $n=4$ the table gives $V\le0$, a contradiction. For $n=5$ and $n=6$ it gives
+$V=2$, so $U$ has exactly one entry $2$ and no larger entry; this is case (a). For $n=7$ we
+have $V\le4$. An entry $3$ would cost $6$, so all entries are at most $2$ and there are at
+most two entries $2$. If two of them share a line we are in case (b), otherwise in case (a).
+For $n=8$ we have $z_1=z_2=4$. So every line has cost at most $4$ and all entries are at most
+$2$. If some row has cost $4$, all other rows have cost $0$; then $U$ has exactly two entries
+$2$, in one row, which is case (b). The same applies to columns. Otherwise every line has
+cost at most $2$, which is case (a).
+\end{proof}
+
+\begin{lemma}[Exhaustive check]\label{lem:exhaustive}
+Let $5\le n\le8$, and let $U\in Z(n,n-1)$ be a matrix with all entries at most $2$ and with
+$E\ge1$ entries equal to $2$, satisfying (a) or (b) of Lemma~\ref{lem:smallstructure}. Then
+$\per U>D_n$. The least permanents are the following.
+\begin{center}
+\begin{tabular}{ccccccccccc}
+\toprule
+ & & \multicolumn{8}{c}{case (a), by the number $E$ of entries $2$} & \\
+\cmidrule(lr){3-10}
+$n$ & $D_n$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & case (b)\\
+\midrule
+$5$ & $44$ & $48$ & $52$ & $56$ & $60$ & $64$ & & & & $48$\\
+$6$ & $265$ & $278$ & $292$ & $304$ & $320$ & $335$ & $349$ & & & $288$\\
+$7$ & $1854$ & $1916$ & $1980$ & $2040$ & $2108$ & $2174$ & $2256$ & $2344$ & & $1968$\\
+$8$ & $14833$ & $15186$ & $15548$ & $15892$ & $16272$ & $16643$ & $17068$ & $17521$ & $18001$ & $15504$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+\begin{proof}
+The proof is a computation in exact integer arithmetic.
+
+\emph{Case (a).} The entries $2$ lie in distinct rows and distinct columns. Permute rows and
+columns so that they are the cells $(i,i)$ with $i\le E$. A line that contains a $2$ has
+exactly two zeros and every other line has exactly one zero, and no zero lies at a cell
+$(i,i)$ with $i\le E$. Conversely every $(0,1)$-pattern of zeros with these properties gives a
+matrix of case (a). All such patterns are generated row by row, and for each pattern the
+permanent is computed exactly. For $n=8$ there are $32{,}259{,}875$ patterns.
+
+\emph{Case (b).} Let the two entries $2$ be at $(1,1)$ and $(1,2)$. Row $1$ has three zeros,
+say in columns $3,4,5$; these columns have no other zero. Columns $1$ and $2$ have two zeros
+each, in four distinct rows other than row $1$, say rows $2,3$ and rows $4,5$. The remaining
+$n-5$ rows and columns have one zero each, forming a permutation, which we place on the
+diagonal. So $U$ is unique up to permutations of rows and columns, and its permanent is
+computed directly.
+\end{proof}
+
+For $E=1$ the matrix of case (a) is unique up to permutations, and for these $n$ its
+permanent equals $D_n+D_{n-2}+2D_{n-3}$. Lemmas~\ref{lem:smallstructure} and
+\ref{lem:exhaustive} show that there is no competitor for $3\le n\le8$.
+
+\section{Orders 9, 10 and 11}\label{sec:nineeleven}
+
+\begin{theorem}\label{thm:nineeleven}
+There is no competitor for $n=9$, $10$ and $11$.
+\end{theorem}
+
+The proof is computer-assisted and uses the capacity inequality in a different way. In this
+section we state the tools and report the computations. The proofs of
+Lemmas~\ref{lem:smallexcess} and \ref{lem:block} and the certificates are given in the
+supplementary material.
+
+Throughout, $U\in Z(n,n-1)$ is not a $(0,1)$-matrix. Its \emph{excess} $E$ is the sum of
+$\max(u-1,0)$ over its entries $u$. The \emph{type} of a line is the list of its positive
+entries, and a \emph{profile} is the multiset of the $n$ line types on one side.
+
+\begin{lemma}[One-line bound]\label{lem:oneline}
+Let $C$ be a nonnegative $n\times n$ matrix with all line sums $k>0$. Choose a line, with
+entries $c_1,\dots,c_n$, and let $s_1\le s_2\le\dots\le s_{n-1}$ be the numbers of positive
+entries of the other $n-1$ lines parallel to it. Then
+\[
+\per C\ \ge\ k^{n}\ \prod_{j=1}^{n}\Bigl(1-\frac{c_j}{k}\Bigr)^{1-c_j/k}\ \prod_{m=1}^{n-1}G\bigl(\min(m,\,s_{n-m})\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+This is Proposition~\ref{prop:capacity} for the matrix $C/k$ and one selected line, with
+the refinement of Remark~\ref{rem:degree}: the variable of a parallel line with $s$ positive
+entries has degree at most $s$, and the variables are removed in the order of increasing
+$s$.
+\end{proof}
+
+\begin{lemma}[A heavy line]\label{lem:heavy}
+Let $n\ge3$. If some line of $U$ has cost at least $n-1$, then $\per U>D_n$.
+\end{lemma}
+
+\begin{proof}
+Let $v\ge d$ be the cost of the line. Keeping only the term $h=2$ in the proof of
+Proposition~\ref{prop:gain} gives $\sum_i(1-b_i)\log(1-b_i)\ge-1+(d+v)/(2d^2)\ge-1+1/d$. By
+\eqref{eq:capacity} with $k=1$, $\per U\ge d^{\,n}\delta_d\,e^{-1+1/d}=d\cdot d!\,e^{-1+1/d}$.
+Since $e^{1/d}>1+1/d+1/(2d^2)$, this is larger than $(n!/e)(1+1/(2dn))$. For $n\ge4$ this
+exceeds $n!/e+1/(n+1)\ge D_n$. For $n=3$ the bound is $4e^{-1/2}>2=D_3$.
+\end{proof}
+
+\begin{lemma}[Small excess]\label{lem:smallexcess}
+For every $n$, if $1\le E\le4$ then $\per U>D_n$.
+\end{lemma}
+
+The proof of Lemma~\ref{lem:smallexcess} is a finite computation. In the matrix $J-U$,
+remove every pair of a row and a column that meet in an entry $1$ and are otherwise zero.
+What remains is one of finitely many \emph{cores}: $1$, $6$, $39$ and $389$ of them for
+$E=1,2,3,4$. For each core, $\per U-D_n$ is a fixed integer combination of derangement
+numbers $D_{t+j}$, where $t$ is the number of pairs removed, and the recurrence
+$D_{s+1}=s\,(D_s+D_{s-1})$ shows that it is positive for every $t$.
+
+\begin{lemma}[Block capacity bound]\label{lem:block}
+Let $C$ be a nonnegative $n\times n$ matrix with all line sums $k>0$. Select $\varrho$ rows,
+$1\le\varrho<n$, and put $p_{ij}=c_{ij}/k$ on them, $\varkappa_j=1-\sum_ip_{ij}$ and
+$m=n-\varrho$. Let $\nu$ be a probability distribution on the injections $\phi$ of the
+selected rows into the columns such that $\phi(i)=j$ has probability $p_{ij}$, and let
+$w_\phi=\prod_ip_{i\phi(i)}$. Then
+\[
+\per C\ \ge\ k^{n}\,\frac{m!}{m^{m}}\ \prod_{j}\varkappa_j^{\,\varkappa_j}\ \prod_{\phi:\ \nu_\phi>0}\Bigl(\frac{w_\phi}{\nu_\phi}\Bigr)^{\nu_\phi}.
+\]
+\end{lemma}
+
+For $\varrho=1$ this is Proposition~\ref{prop:capacity} for one row. The bound depends only on
+the selected rows, so it can be checked on a block of rows without knowing the rest of the
+matrix.
+
+\subsection*{Screening}
+By Lemma~\ref{lem:heavy} only finitely many line types can occur. For each profile and each
+choice of the first line, the bound of Lemma~\ref{lem:oneline} is compared with $D_n$
+exactly, as an inequality between integer powers of rational numbers. A profile
+\emph{survives} if no choice of the first line gives a bound above $D_n$. The surviving
+profiles are then excluded as in the following table.
+\begin{center}
+\begin{tabular}{crrrl}
+\toprule
+$n$ & $D_n$ & profiles & survivors & how the nonbinary survivors are excluded\\
+\midrule
+$9$ & $133496$ & $715$ & $19$ & Lemma~\ref{lem:smallexcess}; Lemma~\ref{lem:block} ($480$ signatures)\\
+$10$ & $1334961$ & $8008$ & $32$ & enumeration for $E\le4$; Lemma~\ref{lem:block} ($503$ signatures)\\
+$11$ & $14684570$ & $12376$ & $100$ & Lemma~\ref{lem:smallexcess}; Lemma~\ref{lem:block} ($2{,}658$ signatures)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Blocks}
+For $E\ge5$ every surviving profile contains one of a few small blocks of rows. For $n=9$
+the blocks are a row with two entries $2$ together with a row with one entry $2$, or three
+rows with one entry $2$ each. For $n=10$ they are two rows with two entries $2$ each, or
+three rows with one entry $2$ each. For $n=11$ there are five blocks: two rows with two
+entries $2$ each; a row with three entries $2$ and a row with one entry $2$; a row with one
+entry $3$ and a row with one entry $2$; a row with two entries $2$ and two rows with one
+entry $2$; and four rows with one entry $2$. A \emph{signature} is the list of the columns
+of a block, up to permutations. For every signature the certificate supplies an explicit
+rational distribution $\nu$, and Lemma~\ref{lem:block} gives a lower bound strictly above
+$D_n$ whatever the other rows are. For $n=11$ the supplied distribution has only
+approximately the right marginals; it is corrected by mixing with weight $1/10000$, at an
+explicitly bounded cost. The smallest certified values of $\log(\per U/D_n)$ are at least
+$0.0034$ for $n=9$, $0.0013$ for $n=10$ and $0.0019$ for $n=11$.
+
+For $n=10$ and $1\le E\le4$ the certificate does not use Lemma~\ref{lem:smallexcess}. It
+lists all $39{,}646$ signatures of the nonbinary rows and their $3{,}288$ completions; the
+least permanents for $E=1,2,3,4$ are $1353502$, $1371072$, $1387728$ and $1403520$.
+
+All comparisons use integers or exact rationals. Logarithms are enclosed in rational
+intervals.
+
+\begin{proof}[Proof of Theorems~\ref{thm:strict} and \ref{thm:main}]
+There is no competitor for $3\le n\le8$ by Lemmas~\ref{lem:smallstructure} and
+\ref{lem:exhaustive}, for $9\le n\le11$ by Theorem~\ref{thm:nineeleven}, for
+$12\le n\le199$ by Proposition~\ref{prop:certificate}, and for $n\ge200$ by
+Proposition~\ref{prop:large}. This is Theorem~\ref{thm:strict}, and
+Theorem~\ref{thm:main} follows as explained in Section~\ref{sec:notation}.
+\end{proof}
+
+\section{Remarks and open problems}\label{sec:remarks}
+
+\subsection*{The role of the computer}
+For $n\ge200$ the proof is carried out by hand; the only numerical input is
+Table~\ref{tab:stages}, which consists of fifteen explicit numbers. For $12\le n\le199$ the
+proof consists of $1{,}279$ comparisons of rational numbers. The threshold $200$ is the
+point from which the uniform estimates of Section~\ref{sec:large} close with simple
+constants; we made no attempt to lower it. The orders $n\le11$ need separate arguments
+because there the relative gap between $D_n$ and $n!\,((n-1)/n)^n$ is no longer small.
+
+\subsection*{Where integrality is used}
+The integrality of $U$ enters in four places: $V$ and the line costs are even integers,
+which is what ends the contraction of Section~\ref{sec:large} at $V=0$; the integral gain of
+Proposition~\ref{prop:gain}; the floors for the third and fourth moments in
+Lemma~\ref{lem:floors}; and the bound of the absolute sum of a line of $X$ by its sum of
+squares in Lemma~\ref{lem:opcap}.
+
+\subsection*{Real matrices}
+Let $A$ be a nonnegative real $n\times n$ matrix with all line sums $n-1$ and with a zero in
+every row and in every column. Is $\per A\ge D_n$, with equality only for the matrices
+$J-\Pi$? A positive answer would contain both Theorem~\ref{thm:main} and Conjecture 44 of
+\cite{Min87}.
+
+\subsection*{General line sums}
+Conjecture 24 remains open for $3\le k\le n-2$ in general. A new difficulty appears already
+for $k=n-2$: the set $\Lambda(n,k)$ then contains matrices with different permanents, so the
+target is itself a minimum over a family.
+
+\subsection*{Formal verification}
+Theorem~\ref{thm:main} has been formally verified in Lean 4 \cite{dMU21} with the library
+Mathlib \cite{Mat20}. The Lean development accompanies this paper as ancillary files. The
+numbers quoted in Sections~\ref{sec:large}, \ref{sec:finite} and \ref{sec:small} are printed by
+its scripts \texttt{Table1.lean}, \texttt{Cells.lean} and \texttt{SmallOrders.lean}.
+
+\subsection*{Use of AI tools}
+The proofs and computations for $n\ge9$ in this paper were obtained with cosecant.ai, an AI
+research agent, which proposed the proof strategy and produced the arguments. The agent
+cosecant.ai is a product of Coresource AI, Inc., with which the authors are affiliated.
+Further AI assistance was used for the treatment of the orders $n\le8$, for the Lean
+formalization, and in preparing the manuscript. The authors directed the research and take
+full responsibility for the content of the paper.
+
+\subsection*{Acknowledgments}
+The authors extend special thanks to Luca Labardini, who was instrumental in the original
+architecture of the AI research agent cosecant.ai.
+
+\begin{thebibliography}{Lav26b}
+
+\bibitem[Ban38]{Ban38}
+S. Banach, \emph{\"Uber homogene Polynome in $(L^2)$}, Studia Math. \textbf{7} (1938),
+36--44.
+
+\bibitem[BB09]{BB09}
+J. Borcea and P. Br\"and\'en, \emph{The Lee--Yang and P\'olya--Schur programs. I. Linear
+operators preserving stability}, Invent. Math. \textbf{177} (2009), 541--569.
+
+\bibitem[Bur95]{Bur95}
+J. B. Burghduff, \emph{Minimum permanents of doubly stochastic matrices with zero main
+diagonal}, Linear Multilinear Algebra \textbf{40} (1995), 125--140.
+
+\bibitem[CW05]{CW05}
+G.-S. Cheon and I. M. Wanless, \emph{An update on Minc's survey of open problems involving
+permanents}, Linear Algebra Appl. \textbf{403} (2005), 314--342.
+
+\bibitem[dMU21]{dMU21}
+L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and programming language},
+Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci., vol.~12699, Springer, 2021,
+pp.~625--635.
+
+\bibitem[Ego81]{Ego81}
+G. P. Egorychev, \emph{The solution of van der Waerden's problem for permanents}, Adv. Math.
+\textbf{42} (1981), 299--305.
+
+\bibitem[Fal81]{Fal81}
+D. I. Falikman, \emph{Proof of the van der Waerden conjecture regarding the permanent of a
+doubly stochastic matrix}, Mat. Zametki \textbf{29} (1981), 931--938; English translation:
+Math. Notes \textbf{29} (1981), 475--479.
+
+\bibitem[Gur08]{Gur08}
+L. Gurvits, \emph{Van der Waerden/Schrijver--Valiant like conjectures and stable (aka
+hyperbolic) homogeneous polynomials: one theorem for all}, Electron. J. Combin. \textbf{15}
+(2008), Research Paper 66.
+
+\bibitem[Lav26a]{Lav26a}
+Y. Lavi, \emph{The permanent minimum for zero-diagonal doubly stochastic matrices}, preprint,
+29 November 2026, Hexagon 2611.01374v1; supplement at
+\href{https://doi.org/10.5281/zenodo.24656925}{doi:10.5281/zenodo.24656925}.
+
+\bibitem[Lav26b]{Lav26b}
+Y. Lavi, \emph{Minc's list: Conjecture 24}, web page,
+\url{https://yair-lavi.com/mincs-list/conjecture-24/}, accessed 13 December 2026.
+
+\bibitem[LS10]{LS10}
+M. Laurent and A. Schrijver, \emph{On Leonid Gurvits's proof for permanents}, Amer. Math.
+Monthly \textbf{117} (2010), 903--911.
+
+\bibitem[Mat20]{Mat20}
+The mathlib Community, \emph{The Lean mathematical library}, Proceedings of the 9th ACM
+SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020,
+pp.~367--381.
+
+\bibitem[Min78]{Min78}
+H. Minc, \emph{Permanents}, Encyclopedia of Mathematics and its Applications, vol.~6,
+Addison-Wesley, Reading, MA, 1978.
+
+\bibitem[Min83]{Min83}
+H. Minc, \emph{Theory of permanents 1978--1981}, Linear Multilinear Algebra \textbf{12}
+(1983), 227--263.
+
+\bibitem[Min87]{Min87}
+H. Minc, \emph{Theory of permanents 1982--1985}, Linear Multilinear Algebra \textbf{21}
+(1987), 109--148.
+
+\bibitem[Sch98]{Sch98}
+A. Schrijver, \emph{Counting $1$-factors in regular bipartite graphs}, J. Combin. Theory
+Ser. B \textbf{72} (1998), 122--135.
+
+\bibitem[Wag11]{Wag11}
+D. G. Wagner, \emph{Multivariate stable polynomials: theory and applications}, Bull. Amer.
+Math. Soc. \textbf{48} (2011), 53--84.
+
+\bibitem[Wan06]{Wan06}
+I. M. Wanless, \emph{Addendum to Schrijver's work on minimum permanents}, Combinatorica
+\textbf{26} (2006), 743--745.
+
+\end{thebibliography}
+
+\end{document}
