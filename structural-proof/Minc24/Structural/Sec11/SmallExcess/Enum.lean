@@ -1,5 +1,5 @@
 /-
-Lemma 11.3 (small excess): completeness of the enumeration of the rectangles.
+Lemma 11.4 (small excess): completeness of the enumeration of the rectangles.
 -/
 import Minc24.Structural.Sec11.SmallExcess.Check
 

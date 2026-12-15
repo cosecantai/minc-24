@@ -1,5 +1,5 @@
 /-
-Section 11, "Blocks": from the block capacity bound (Lemma 11.4) and an inequality between
+Section 11, "Blocks": from the block capacity bound (Lemma 11.5) and an inequality between
 logarithms to `per U > D_n`.  This is the part of the soundness proofs that is common to the
 two checkers.
 -/
@@ -80,7 +80,7 @@ theorem sel_col_le {n r : ℕ} (U : Matrix (Fin n) (Fin n) ℕ) (ρ : Fin r → 
         rw [Finset.sum_image (fun a _ b _ h => hρ h)]
     _ ≤ ∑ i, U i j := Finset.sum_le_sum_of_subset (subset_univ _)
 
-/-- From Lemma 11.4 for `A = U/(n-1)` and a distribution `ν` with the marginals of the selected
+/-- From Lemma 11.5 for `A = U/(n-1)` and a distribution `ν` with the marginals of the selected
 rows: if the logarithm of the bound is larger than `log D_n`, then `per U > D_n`.  `E` is a
 lower bound for the entropy term. -/
 theorem block_core (hBlock : BlockVdwStatement) {n r : ℕ} (hn : 2 ≤ n) (hr : r < n)

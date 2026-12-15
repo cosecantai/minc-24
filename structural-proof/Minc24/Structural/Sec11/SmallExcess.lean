@@ -1,5 +1,5 @@
 /-
-Section 11, Lemma 11.3 (small excess): for every `n`, a matrix with line sums `n - 1` and excess
+Section 11, Lemma 11.4 (small excess): for every `n`, a matrix with line sums `n - 1` and excess
 `1 ≤ E ≤ 4` has permanent larger than `D_n`.
 
 Outline (the details are in `Minc24/Structural/Sec11/SmallExcess/`):
@@ -23,7 +23,7 @@ namespace Sec11
 
 open SmallExcess
 
-/-- **Lemma 11.3** (small excess). -/
+/-- **Lemma 11.4** (small excess). -/
 theorem smallExcess : SmallExcessStatement := by
   intro n U hU hE1 hE4
   have hn := one_le_n hE1

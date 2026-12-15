@@ -1,5 +1,5 @@
 /-
-Lemma 11.3 (small excess): the expansion `per (J - D) = ∑_k (-1)^k (n - k)! m_k(D)` of the
+Lemma 11.4 (small excess): the expansion `per (J - D) = ∑_k (-1)^k (n - k)! m_k(D)` of the
 permanent in the coefficients of the matching polynomial of `D`.
 -/
 import Minc24.Structural.Sec11.SmallExcess.Matching

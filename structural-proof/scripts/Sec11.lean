@@ -12,7 +12,7 @@ def showReport (n : ℕ) (r : ℕ × ℕ × ℕ × ℕ × ℕ) : String :=
   s!"n = {n}: D_n = {numDerangements n}, profiles {r.1}, survivors {r.2.1} " ++
     s!"(excess <= 4: {r.2.2.1}, containing a block: {r.2.2.2.1}, neither: {r.2.2.2.2})"
 
-#eval IO.println "Screening (Lemmas 11.1 and 11.2)"
+#eval IO.println "Screening (Lemmas 11.2 and 11.3)"
 #eval IO.println (showReport 9 Screen.report9)
 #eval IO.println (showReport 10 Screen.report10)
 #eval IO.println (showReport 11 Screen.report11)

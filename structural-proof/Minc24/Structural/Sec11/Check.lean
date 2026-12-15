@@ -6,7 +6,7 @@ Two computable checkers are defined in `Minc24/Structural/Sec11/Check/Defs.lean`
 
 * `checkExact n N B counts` (orders 9 and 10): `counts` is aligned with the list `posInj n B`
   of the injections with positive entries; the distribution is `ν φ = count φ / N`.  The checker
-  verifies the marginals exactly and the inequality of Lemma 11.4 in logarithmic form.
+  verifies the marginals exactly and the inequality of Lemma 11.5 in logarithmic form.
 * `checkTilt n B z` (order 11): the distribution is given by the tilts `z` and corrected by
   mixing with weight `1/10000` (`MixStatement`).
 

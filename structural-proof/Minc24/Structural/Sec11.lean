@@ -1,9 +1,9 @@
 /-
 Section 11 of the paper: there is no competitor of order 9, 10 or 11.
 
-* Lemma 11.1 (one-line bound) and Lemma 11.4 (block capacity bound): `Sec11/Block.lean`.
-* Lemma 11.2 (a heavy line): `Sec11/Heavy.lean`.
-* Lemma 11.3 (small excess): `Sec11/SmallExcess.lean`.
+* Lemma 11.2 (one-line bound) and Lemma 11.5 (block capacity bound): `Sec11/Block.lean`.
+* Lemma 11.3 (a heavy line): `Sec11/Heavy.lean`.
+* Lemma 11.4 (small excess): `Sec11/SmallExcess.lean`.
 * Screening of the profiles: `Sec11/Screen.lean`.
 * Blocks: the signatures are enumerated in `Sec11/Sigs.lean`, the certificates are checked by the
   verified checkers of `Sec11/Check.lean`, and the certificate data is in `Sec11/Certs/`.

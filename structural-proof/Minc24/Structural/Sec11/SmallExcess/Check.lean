@@ -1,5 +1,5 @@
 /-
-Lemma 11.3 (small excess): the computable definitions of the checker.
+Lemma 11.4 (small excess): the computable definitions of the checker.
 
 A *rectangle* `X : List (List ℕ)` lists the entries of `U` in the marked rows and the marked
 columns (a row or column is marked if it contains an entry `≥ 2`).  The checker computes the

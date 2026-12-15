@@ -1,9 +1,9 @@
 /-
-Section 11: the block capacity bound (Lemmas 11.1 and 11.4 of the paper).
+Section 11: the block capacity bound (Lemmas 11.2 and 11.5 of the paper).
 
-* `block    : BlockStatement`    — Lemma 11.4 with the degrees bounded by the supports;
-* `oneLine  : OneLineStatement`  — Lemma 11.1 (one row, the forced distribution);
-* `blockVdw : BlockVdwStatement` — Lemma 11.4 with the factor `m!/m^m`.
+* `block    : BlockStatement`    — Lemma 11.5 with the degrees bounded by the supports;
+* `oneLine  : OneLineStatement`  — Lemma 11.2 (one row, the forced distribution);
+* `blockVdw : BlockVdwStatement` — Lemma 11.5 with the factor `m!/m^m`.
 
 The proof is in three steps: two weighted AM–GM inequalities eliminate the block
 (`Block/AMGM.lean`, `block_amgm`), the remaining lines are eliminated one at a time by the
@@ -72,9 +72,9 @@ theorem block_col (A : I → I → ℝ) (hA : ∀ i j, 0 ≤ A i j) (hrow : ∀ 
 
 end Col
 
-/-! ### Lemma 11.4 -/
+/-! ### Lemma 11.5 -/
 
-/-- **Lemma 11.4** (block capacity bound). -/
+/-- **Lemma 11.5** (block capacity bound). -/
 theorem block : BlockStatement := by
   intro n r A ρ ν l hA hrow hcol _ hρ hν0 hνinj hνsum hmarg hl hmem
   have e : qq (fun i j => A j i) univ = A.permanent := by
@@ -87,9 +87,9 @@ theorem block : BlockStatement := by
   rw [e] at h
   exact h
 
-/-! ### Lemma 11.1 -/
+/-! ### Lemma 11.2 -/
 
-/-- **Lemma 11.1** (one-line bound). -/
+/-- **Lemma 11.2** (one-line bound). -/
 theorem oneLine : OneLineStatement := by
   intro n A i₀ l hA hrow hcol hn hl hmem
   have hsum : ∑ φ : Fin 1 → Fin n, A i₀ (φ 0) = 1 := by
@@ -125,7 +125,7 @@ theorem oneLine : OneLineStatement := by
   rw [e1, mul_one] at hb
   simpa using hb
 
-/-! ### Lemma 11.4 with the factor `m!/m^m` -/
+/-! ### Lemma 11.5 with the factor `m!/m^m` -/
 
 theorem gur_pos (m : ℕ) : 0 < gur m := by
   rcases m with _ | k
@@ -170,7 +170,7 @@ theorem vdw_le_prod {α : Type*} (s : α → ℕ) :
     refine mul_le_mul (gur_anti (by omega) (Nat.min_le_left _ _))
       (IH (k + 1) fun a' ha' => hs a' (List.mem_cons_of_mem _ ha')) (vdw_pos _).le (gur_nonneg _)
 
-/-- **Lemma 11.4** in the form of the paper. -/
+/-- **Lemma 11.5** in the form of the paper. -/
 theorem blockVdw : BlockVdwStatement := by
   intro n r A ρ ν hA hrow hcol hr hρ hν0 hνinj hνsum hmarg
   set l : List (Fin n) := ((univ.image ρ)ᶜ).toList with hl

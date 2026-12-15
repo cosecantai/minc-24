@@ -1,5 +1,5 @@
 /-
-Lemma 11.3 (small excess): kernel evaluation of the checker, part 1.
+Lemma 11.4 (small excess): kernel evaluation of the checker, part 1.
 The rectangles with at most three columns
 (11 + 118 + 980 rectangles).
 `chunk c s n` tests the rectangles with `c` columns whose first row is one of the `n` candidates

@@ -1,5 +1,5 @@
 /-
-Lemma 11.3 (small excess): soundness of the checker `good` of a rectangle.
+Lemma 11.4 (small excess): soundness of the checker `good` of a rectangle.
 -/
 import Minc24.Structural.Sec11.SmallExcess.Check
 import Minc24.Structural.Sec11.SmallExcess.Expansion

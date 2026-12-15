@@ -45,11 +45,11 @@ Only Mathlib notions occur in the statement (`Matrix.permanent`, `numDerangement
 
 **Orders 9, 10, 11 (Section 11).**  The Lean proof follows the paper:
 
-* Lemma 11.1 (one-line bound) and Lemma 11.4 (block capacity bound) are `oneLine` and `blockVdw`
+* Lemma 11.2 (one-line bound) and Lemma 11.5 (block capacity bound) are `oneLine` and `blockVdw`
   in `Sec11/Block.lean`; both come from one statement (`block`) that keeps the degree refinement
-  of Lemma 11.1 for the lines outside the block.
-* Lemma 11.2 (a heavy line) is `heavyLine` in `Sec11/Heavy.lean`.
-* Lemma 11.3 (small excess) is `smallExcess` in `Sec11/SmallExcess.lean`, for every `n`.
+  of Lemma 11.2 for the lines outside the block.
+* Lemma 11.3 (a heavy line) is `heavyLine` in `Sec11/Heavy.lean`.
+* Lemma 11.4 (small excess) is `smallExcess` in `Sec11/SmallExcess.lean`, for every `n`.
 * Screening: `screen9`, `screen10`, `screen11` in `Sec11/Screen.lean`.  The kernel evaluates the
   comparison of the one-line bound with `D_n` for all 715, 8008 and 12376 profiles; 19, 32 and
   100 survive, and each survivor has excess at most 4 or contains one of the blocks.
@@ -83,9 +83,9 @@ Only Mathlib notions occur in the statement (`Matrix.permanent`, `numDerangement
 | `Minc24/Structural/Cells.lean`, `Cells/` | verified checker and kernel evaluation, `12 ≤ n ≤ 199` | §9 |
 | `Minc24/Small.lean`, `Small/` | `3 ≤ n ≤ 8` | §10 |
 | `Minc24/Structural/Sec11/Defs.lean` | definitions and interface statements of Section 11 | §11 |
-| `Minc24/Structural/Sec11/Block.lean`, `Block/` | one-line bound, block capacity bound | Lemmas 11.1, 11.4 |
-| `Minc24/Structural/Sec11/Heavy.lean` | a heavy line | Lemma 11.2 |
-| `Minc24/Structural/Sec11/SmallExcess.lean`, `SmallExcess/` | small excess | Lemma 11.3 |
+| `Minc24/Structural/Sec11/Block.lean`, `Block/` | one-line bound, block capacity bound | Lemmas 11.2, 11.5 |
+| `Minc24/Structural/Sec11/Heavy.lean` | a heavy line | Lemma 11.3 |
+| `Minc24/Structural/Sec11/SmallExcess.lean`, `SmallExcess/` | small excess | Lemma 11.4 |
 | `Minc24/Structural/Sec11/Screen.lean`, `Screen/` | screening of the profiles | §11, table |
 | `Minc24/Structural/Sec11/Sigs.lean`, `Sigs/` | signatures of the blocks | §11, blocks |
 | `Minc24/Structural/Sec11/LogBounds.lean`, `Check.lean`, `Check/`, `Mix.lean` | checkers for the certificates | §11, blocks |
@@ -115,11 +115,11 @@ The statements proved are those of the paper; some proofs take a different route
   harmonic components is proved without dimension counting.
 * **§9:** the checker computes the same integers as described in the paper (same caps, same
   1,279 cells, same two sides of each comparison in ticks).
-* **Lemma 11.3:** instead of the cores, the proof uses the rectangle of the rows and columns
+* **Lemma 11.4:** instead of the cores, the proof uses the rectangle of the rows and columns
   that contain an entry larger than 1 (4,089 rectangles with the rows in sorted order); for each
   rectangle `per U − D_n` is the combination of derangement numbers described in the paper, and
   its positivity for every number of removed pairs is checked as in the paper.
-* **Order 10, excess at most 4:** Lemma 11.3 is used (as for orders 9 and 11) instead of the
+* **Order 10, excess at most 4:** Lemma 11.4 is used (as for orders 9 and 11) instead of the
   enumeration of the nonbinary rows.
 * **Signatures:** the rows of a block are listed in a fixed order, so the numbers of signatures
   are 17 + 463 (order 9), 40 + 463 (order 10) and 40, 18, 13, 1042, 38093 (order 11).  For the

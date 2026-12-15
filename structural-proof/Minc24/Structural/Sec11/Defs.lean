@@ -37,8 +37,8 @@ def IsBlock {n r : ℕ} (U : Matrix (Fin n) (Fin n) ℕ) (ρ : Fin r → Fin n)
 
 /-! ## The capacity bound on a block of rows -/
 
-/-- **Lemma 11.4** (block capacity bound), with the degrees counted as in Remark 3.x; for one
-row and the forced distribution it is Lemma 11.1.
+/-- **Lemma 11.5** (block capacity bound), with the degrees counted as in Remark 3.4; for one
+row and the forced distribution it is Lemma 11.2.
 
 `A` is doubly stochastic, `ρ` selects `r < n` rows, `ν` is a probability distribution on the
 injections of the selected rows into the columns with marginals `A (ρ a) j`, and `l` lists the
@@ -56,7 +56,7 @@ def BlockStatement : Prop :=
         * (∏ φ, ((∏ a, A (ρ a) (φ a)) / ν φ) ^ ν φ)
       ≤ A.permanent
 
-/-- **Lemma 11.1** (one-line bound): the case of one selected row `i₀`. -/
+/-- **Lemma 11.2** (one-line bound): the case of one selected row `i₀`. -/
 def OneLineStatement : Prop :=
   ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (i₀ : Fin n) (l : List (Fin n)),
     (∀ i j, 0 ≤ A i j) → (∀ i, ∑ j, A i j = 1) → (∀ j, ∑ i, A i j = 1) → 2 ≤ n →
@@ -65,7 +65,7 @@ def OneLineStatement : Prop :=
         * (∏ j, (1 - A i₀ j) ^ (1 - A i₀ j))
       ≤ A.permanent
 
-/-- **Lemma 11.4** in the form stated in the paper, with the factor `m!/m^m`, `m = n - r`. -/
+/-- **Lemma 11.5** in the form stated in the paper, with the factor `m!/m^m`, `m = n - r`. -/
 def BlockVdwStatement : Prop :=
   ∀ (n r : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (ρ : Fin r → Fin n)
     (ν : (Fin r → Fin n) → ℝ),
@@ -110,13 +110,13 @@ def MixStatement : Prop :=
 
 /-! ## The lemmas on integer matrices -/
 
-/-- **Lemma 11.2** (a heavy line).  `rowCost` is the half-cost, so the hypothesis says that the
+/-- **Lemma 11.3** (a heavy line).  `rowCost` is the half-cost, so the hypothesis says that the
 cost of the row is at least `n - 1`. -/
 def HeavyLineStatement : Prop :=
   ∀ (n : ℕ) (U : Matrix (Fin n) (Fin n) ℕ) (i : Fin n), 3 ≤ n → LineSum U (n - 1) →
     n - 1 ≤ 2 * rowCost U i → numDerangements n < U.permanent
 
-/-- **Lemma 11.3** (small excess). -/
+/-- **Lemma 11.4** (small excess). -/
 def SmallExcessStatement : Prop :=
   ∀ (n : ℕ) (U : Matrix (Fin n) (Fin n) ℕ), LineSum U (n - 1) →
     1 ≤ excess U → excess U ≤ 4 → numDerangements n < U.permanent

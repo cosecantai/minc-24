@@ -1,5 +1,5 @@
 /-
-Lemma 11.3 (small excess): from a matrix `U` with line sums `n - 1` and excess between `1` and
+Lemma 11.4 (small excess): from a matrix `U` with line sums `n - 1` and excess between `1` and
 `4` to its rectangle (the entries in the marked rows and columns), and the formula for `per U`
 in terms of the rectangle.
 -/

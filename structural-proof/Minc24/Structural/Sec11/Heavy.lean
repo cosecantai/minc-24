@@ -1,5 +1,5 @@
 /-
-Section 11, Lemma 11.2 (a heavy line): if some row of `U` has cost at least `n - 1`, then
+Section 11, Lemma 11.3 (a heavy line): if some row of `U` has cost at least `n - 1`, then
 `per U > D_n`.
 -/
 import Mathlib
@@ -50,7 +50,7 @@ theorem phi_ge_quadratic {b : ℝ} (hb0 : 0 ≤ b) (hb1 : b ≤ 1) : -b + b ^ 2 
       ring
     linarith
 
-/-- The numerical comparison at the end of the proof of Lemma 11.2. -/
+/-- The numerical comparison at the end of the proof of Lemma 11.3. -/
 theorem heavy_numeric {n : ℕ} (hn : 3 ≤ n) :
     (numDerangements n : ℝ)
       < ((n : ℝ) - 1) * ((n - 1).factorial : ℝ) * Real.exp (-1 + 1 / ((n : ℝ) - 1)) := by
@@ -121,7 +121,7 @@ theorem heavy_numeric {n : ℕ} (hn : 3 ≤ n) :
     rw [hfac] at hder
     nlinarith
 
-/-- **Lemma 11.2** (a heavy line). -/
+/-- **Lemma 11.3** (a heavy line). -/
 theorem heavyLine : HeavyLineStatement := by
   intro n U i hn hU hcost
   have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn

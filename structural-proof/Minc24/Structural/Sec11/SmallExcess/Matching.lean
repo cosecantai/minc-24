@@ -1,5 +1,5 @@
 /-
-Lemma 11.3 (small excess): weighted sums over the partial matchings of a list of rows into a set
+Lemma 11.4 (small excess): weighted sums over the partial matchings of a list of rows into a set
 of columns, defined by recursion on the list of rows, and their structure.
 -/
 import Mathlib

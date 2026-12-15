@@ -188,7 +188,7 @@ def margOK (n N W : ℕ) (B : List (List ℕ)) (counts : List ℕ) (st : List �
 
 /-- The exact coupling certificate: `counts` is aligned with `posInj n B`; the distribution is
 `ν φ = count φ / N`.  The checker verifies the marginals exactly and the inequality of
-Lemma 11.4 with the logarithms enclosed, all terms multiplied by `N * (n-1) * LS`. -/
+Lemma 11.5 with the logarithms enclosed, all terms multiplied by `N * (n-1) * LS`. -/
 def checkExact (n N : ℕ) (B : List (List ℕ)) (counts : List ℕ) : Bool :=
   Nat.ble 2 n && Nat.ble 1 B.length && Nat.blt B.length n && Nat.blt 0 N && shapeOK n B
     && margOK n N (exactBase n N B counts) B counts
@@ -268,7 +268,7 @@ def checkTiltAux (n : ℕ) (B z Nn : List (List ℕ)) (Z : ℕ) : Bool :=
 /-- The tilt certificate (used for `n = 11`, with `α = 9999/10000`): `z` has the shape of `B`
 and positive entries.  With the weights `B a j * z a j`, the checker computes the total `Z` and
 the marginals `N a j` exactly, verifies the domination conditions of the mixing lemma, and the
-inequality of Lemma 11.4 with the logarithms enclosed, all terms multiplied by
+inequality of Lemma 11.5 with the logarithms enclosed, all terms multiplied by
 `10000 * (n-1) * Z * LS`. -/
 def checkTilt (n : ℕ) (B z : List (List ℕ)) : Bool :=
   Nat.ble 2 n && Nat.ble 1 B.length && Nat.blt B.length n && shapeOK n B
