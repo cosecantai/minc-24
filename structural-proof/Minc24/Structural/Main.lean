@@ -11,7 +11,8 @@ import Minc24.Structural.Assembly
 import Minc24.Structural.OpCap
 import Minc24.Structural.Split
 import Minc24.Structural.Cells
-import Minc24.Structural.Nine
+import Minc24.OpNorm.NormB
+import Minc24.Structural.Sec11
 
 open Finset Matrix
 

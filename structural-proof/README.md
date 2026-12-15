@@ -39,16 +39,26 @@ Only Mathlib notions occur in the statement (`Matrix.permanent`, `numDerangement
 |---|---|---|
 | `n ≤ 2` | `Minc24/ZeroCost.lean` | §2 |
 | `3 ≤ n ≤ 8` | `Minc24/Small.lean` | §10 |
-| `9 ≤ n ≤ 11` | `Minc24/Structural/Nine.lean` | see below |
+| `9 ≤ n ≤ 11` | `Minc24/Structural/Sec11.lean` | §11 |
 | `12 ≤ n ≤ 199` | `Minc24/Structural/Cells.lean` | §9 (with §8 for eight cells) |
 | `n ≥ 200` | `Minc24/Structural/Large.lean` | §7 |
 
-**Orders 9, 10, 11.**  Section 11 of the paper excludes these orders with block capacity
-bounds and certificates.  The Lean proof uses a different argument for them: the comparison of
-Section 9 with a spectral-norm bound for the terms of degree `≥ 5` (`Minc24/Tail.lean`), bounds
-for the spectral norm from the costs (`Minc24/OpNorm.lean`), and a verified checker over bands
-of the cost (`Minc24/Finite/`), evaluated in the kernel for `n = 9, 10, 11`.  The lemmas of
-Section 11 are not formalised.
+**Orders 9, 10, 11 (Section 11).**  The Lean proof follows the paper:
+
+* Lemma 11.1 (one-line bound) and Lemma 11.4 (block capacity bound) are `oneLine` and `blockVdw`
+  in `Sec11/Block.lean`; both come from one statement (`block`) that keeps the degree refinement
+  of Lemma 11.1 for the lines outside the block.
+* Lemma 11.2 (a heavy line) is `heavyLine` in `Sec11/Heavy.lean`.
+* Lemma 11.3 (small excess) is `smallExcess` in `Sec11/SmallExcess.lean`, for every `n`.
+* Screening: `screen9`, `screen10`, `screen11` in `Sec11/Screen.lean`.  The kernel evaluates the
+  comparison of the one-line bound with `D_n` for all 715, 8008 and 12376 profiles; 19, 32 and
+  100 survive, and each survivor has excess at most 4 or contains one of the blocks.
+* Blocks: `Sec11/Sigs.lean` enumerates the signatures of a block and proves the enumeration
+  complete; `Sec11/Check.lean` contains two verified checkers (`checkExact` for the rational
+  distributions of orders 9 and 10, `checkTilt` for order 11, where the marginals are corrected
+  by mixing with weight `1/10000`, `Sec11/Mix.lean`) with verified rational enclosures of the
+  logarithms (`Sec11/LogBounds.lean`); `Sec11/Certs/` contains the certificate data and its
+  evaluation in the kernel.
 
 ## Layout
 
@@ -72,7 +82,16 @@ Section 11 are not formalised.
 | `Minc24/Structural/OpCap.lean` | spectral bound from the costs | Lemma 8.3 |
 | `Minc24/Structural/Cells.lean`, `Cells/` | verified checker and kernel evaluation, `12 ≤ n ≤ 199` | §9 |
 | `Minc24/Small.lean`, `Small/` | `3 ≤ n ≤ 8` | §10 |
-| `Minc24/OpNorm.lean`, `OpNorm/`, `Minc24/Tail.lean`, `Tail/`, `Minc24/Floor.lean`, `Minc24/Energy.lean`, `Minc24/Finite/`, `Minc24/Structural/Nine.lean` | orders 9, 10, 11 | — |
+| `Minc24/Structural/Sec11/Defs.lean` | definitions and interface statements of Section 11 | §11 |
+| `Minc24/Structural/Sec11/Block.lean`, `Block/` | one-line bound, block capacity bound | Lemmas 11.1, 11.4 |
+| `Minc24/Structural/Sec11/Heavy.lean` | a heavy line | Lemma 11.2 |
+| `Minc24/Structural/Sec11/SmallExcess.lean`, `SmallExcess/` | small excess | Lemma 11.3 |
+| `Minc24/Structural/Sec11/Screen.lean`, `Screen/` | screening of the profiles | §11, table |
+| `Minc24/Structural/Sec11/Sigs.lean`, `Sigs/` | signatures of the blocks | §11, blocks |
+| `Minc24/Structural/Sec11/LogBounds.lean`, `Check.lean`, `Check/`, `Mix.lean` | checkers for the certificates | §11, blocks |
+| `Minc24/Structural/Sec11/Certs.lean`, `Certs/` | certificate data and its kernel evaluation | §11, blocks |
+| `Minc24/Structural/Sec11.lean`, `Sec11/Assembly.lean` | orders 9, 10, 11 | Thm 11.1 |
+| `Minc24/OpNorm/`, `Minc24/Tail/`, `Minc24/Energy.lean`, `Minc24/Finite/` | auxiliary lemmas used in §8 and §9 (spectral norm, Kronecker products, cost functions) | — |
 | `Minc24/Structural/Assembly.lean`, `Minc24/Structural/Main.lean` | assembly and the final theorem | Thm 1.1, 2.2 |
 
 Conventions: `rowCost`, `colCost`, `cost` are *half*-costs (the cost of a line in the paper is
@@ -96,7 +115,19 @@ The statements proved are those of the paper; some proofs take a different route
   harmonic components is proved without dimension counting.
 * **§9:** the checker computes the same integers as described in the paper (same caps, same
   1,279 cells, same two sides of each comparison in ticks).
-* **Orders 9–11:** see above.
+* **Lemma 11.3:** instead of the cores, the proof uses the rectangle of the rows and columns
+  that contain an entry larger than 1 (4,089 rectangles with the rows in sorted order); for each
+  rectangle `per U − D_n` is the combination of derangement numbers described in the paper, and
+  its positivity for every number of removed pairs is checked as in the paper.
+* **Order 10, excess at most 4:** Lemma 11.3 is used (as for orders 9 and 11) instead of the
+  enumeration of the nonbinary rows.
+* **Signatures:** the rows of a block are listed in a fixed order, so the numbers of signatures
+  are 17 + 463 (order 9), 40 + 463 (order 10) and 40, 18, 13, 1042, 38093 (order 11).  For the
+  block of four rows at order 11 each signature is reduced by a permutation of its rows to one
+  of 2,025 representatives; for the other blocks of order 11 the certificate of the
+  representative is transported to each signature.  Up to these permutations the numbers are
+  30, 18, 13, 572 and 2,025, i.e. 2,658 in total.
+* **Logarithms:** enclosures in fixed point with denominator `2^50`.
 * **Profiles:** no "without loss of generality the lines are sorted"; everything is phrased
   with `topSum`.
 * **`n ≤ 8` (§10):** permanents in the enumeration are computed by a Kronecker substitution
@@ -109,9 +140,11 @@ lake exe cache get      # Mathlib binaries
 lake build
 ```
 
-From scratch the build is dominated by two computations:
-`Minc24/Structural/Cells/Eval/*.lean` (kernel evaluation of the checker of Section 9, about
-23 CPU-minutes in total, one theorem per order) and `Minc24/Small/Eval.lean` (about 7 minutes).
+From scratch the build is dominated by kernel computations:
+`Minc24/Structural/Cells/Eval/*.lean` (the checker of Section 9, about 23 CPU-minutes in total,
+one theorem per order), `Minc24/Small/Eval.lean` (about 7 minutes),
+`Minc24/Structural/Sec11/Certs/*.lean` (the block certificates, about 15 CPU-minutes) and
+`Minc24/Structural/Sec11/SmallExcess/Eval*.lean` (about 4 minutes).
 A Lean process importing the development needs about 9 GB of address space.
 
 ## Scripts (not part of the proof)
@@ -119,6 +152,8 @@ A Lean process importing the development needs about 9 GB of address space.
 * `lake env lean scripts/Table1.lean` prints Table 1 (Section 7).
 * `lake env lean scripts/Cells.lean` prints the caps, the 1,279 cells of Section 9 with both
   sides of the comparison in ticks, and the summaries of Tables 2 and 3 (about one minute).
+* `lake env lean scripts/Sec11.lean` prints the screening table of Section 11 and the numbers of
+  signatures of the blocks.
 * `lake env lean scripts/SmallOrders.lean` prints, for `5 ≤ n ≤ 8`, the numbers of zero patterns
   and the least permanents of Lemma 10.2 (about seven minutes).
 
